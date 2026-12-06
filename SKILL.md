@@ -1,0 +1,38 @@
+---
+name: poplar-untarget-phenolics
+description: "Poplar_untarget_phenolics: Intersect uploaded untargeted phenolic metabolomics volcano lists (usually 3 or 4), create an intersection_1830_ABCD_from_4_files-style Excel table, match Scan IDs to uploaded merged_results_with_gnps, and produce HY5-double-ko_undigest_up_down_separate_analysis-style Up/Down annotation and enrichment workbooks. Use for positive or negative LC–MS data, GNPS annotation extraction, direction-specific chemical class/pathway analysis, or user requests naming Poplar_untarget_phenolics."
+---
+# Poplar_untarget_phenolics
+
+## Execute the workflow
+
+1. Identify only the volcano files and GNPS TSV selected for the current run. Never mix runs or modes; rerunning MZmine can renumber IDs. Resolve named Library files through the current Library workflow; read uploaded local copies directly.
+2. Confirm positive/negative acquisition mode from the user or explicit task context. Ask only if unknown and GNPS annotation is requested; continue intersection-only work meanwhile. Derive comparison labels from filenames or user labels. Accept any count >=2, normally 3 or 4.
+3. Read [analysis rules](references/analysis-rules.md). Inspect source columns and the user's reference workbooks when available. Bundled header-only assets preserve both requested schemas without historical data.
+4. Create a JSON configuration outside the skill directory with `volcano_files` (absolute paths), `labels` (unique comparison names), `output_dir`, `mode` (`positive`/`negative`), optional `gnps_file`, and optional `analysis_filename`. Example:
+
+```json
+{
+  "volcano_files": ["/work/Ko3.csv", "/work/Ko6.csv", "/work/Ko7.csv"],
+  "labels": ["Ko3vsWT", "Ko6vsWT", "Ko7vsWT"],
+  "mode": "positive",
+  "gnps_file": "/work/current_merged_results_with_gnps.tsv",
+  "output_dir": "/work/results",
+  "analysis_filename": "FBX215ko_leaf_undigest_up_down_separate_analysis_positive.xlsx"
+}
+```
+
+5. Run `python <skill-root>/scripts/analyze.py --config /absolute/config.json`. Dependencies: pandas, numpy, scipy, openpyxl. Do not install or invoke external annotation services unless separately requested. This workflow extracts existing GNPS annotations; it does not run SIRIUS or identify unknown structures.
+6. Inspect the generated summary, raw matched rows, QC failures, direct annotations and enrichment sheets. Preserve the distinctions between all matches, QC-passing matches and direct matches. Review data exceptions rather than bypassing validation. If duplicate GNPS Scan IDs are present, inspect every hit and establish a documented ranking before producing one-row-per-feature summaries; never silently discard alternatives.
+7. Deliver two Excel files (intersection and directional analysis) using current Library saving instructions. For intersection-only requests omit `gnps_file`; deliver just the intersection. Preserve prior results unless replacement is requested. Save the provenance JSON with the results when useful for reproducibility.
+8. Report Up/Down/Mixed counts, all GNPS matches by direction, QC/direct counts and whether any category has BH FDR <0.05. Say "not calculable" when no eligible foreground exists. Do not describe empty tests as a negative statistical result. Provide manuscript prose only when requested, using "features", "putatively annotated" and "exploratory" where appropriate.
+
+## Required safeguards
+
+- Intersect full first-column strings exactly before parsing Scan IDs. Never replace this with scan-only, rounded-mass or fuzzy matching.
+- Retain only one copy of each key when writing Excel: use `itertuples(index=False)`; reload and compare every exported number against every source. Do not copy private cross-workbook style IDs.
+- Determine directions using named `log2(FC)` columns, never `FC` or positional assumptions. Up requires all positive; Down all negative; discordant/zero is Mixed.
+- Match all common Scan IDs before quality filtering. Report unmatched IDs explicitly. Stop on precursor-mass conflicts that could indicate another MZmine run.
+- Apply polarity-aware QC; never use the old negative-only M-H rule on positive data. Leave unknown/conflicting polarity flagged rather than guessing.
+- Treat `High_Confidence` as a legacy spectral-QC column, not confirmed metabolite identity. Preserve suspect/conjugate wording; exclude them from direct-match enrichment.
+- Preserve empty directional worksheets with headers. Never fabricate missing names, formulas, categories, test values or pathway conclusions.

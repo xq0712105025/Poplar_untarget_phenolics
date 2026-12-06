@@ -1,0 +1,14 @@
+interface:
+  display_name: Poplar_untarget_phenolics
+  short_description: Intersect volcano lists and annotate poplar phenolics with GNPS
+  default_prompt: Use $poplar-untarget-phenolics to intersect my volcano lists, match
+    GNPS annotations, and analyze increased and decreased features separately.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
