@@ -1,2 +1,158 @@
 # Poplar_untarget_phenolics
-Poplar_untarget_phenolics
+
+A reproducible workflow for intersecting untargeted LC–MS volcano lists, extracting GNPS annotations, and analyzing increased and decreased features separately.
+
+Designed for poplar phenolic profiling in **positive- or negative-ion mode**, typically using three or four independent lines compared with WT. The script accepts two or more comparisons.
+
+## Workflow
+
+1. Intersect the **complete first-column feature strings** across the supplied volcano lists.
+2. Export an intersection workbook with aligned five-column blocks for each comparison.
+3. Extract the integer before the first slash and match it exactly to GNPS `#Scan#`.
+4. Classify common features as Up, Down, or Mixed using all comparisons.
+5. Retain all matches and apply polarity-aware spectral-quality screening.
+6. Perform separate chemical-class and biosynthetic-pathway enrichment analyses for Up and Down features.
+7. Export the analysis workbook and input checksums.
+
+**This workflow extracts existing GNPS annotations. It does not run spectral-library searches, SIRIUS, or de novo structure identification.**
+
+## Required inputs
+
+### Volcano lists
+
+Provide CSV, TSV, or Excel tables with these columns:
+
+| Column | Description |
+|---|---|
+| First column | Feature identifier, e.g. `123/353.1234mz/8.50min`; its header can vary |
+| `FC` | Positive fold change |
+| `log2(FC)` | Signed log2 fold change |
+| `raw.pval` | Raw p value |
+| `-log10(p)` | Supplied transformed p value |
+
+Apply your intended differential-feature criteria before supplying the lists. The workflow **does not impose an additional p-value or fold-change cutoff**.
+
+Full feature strings must match exactly. Blank or duplicate keys require review.
+
+### GNPS results
+
+Provide the corresponding `*_merged_results_with_gnps.tsv` file. Required fields are `#Scan#`, `Compound_Name`, `MQScore`, `SharedPeaks`, and `MZErrorPPM`. Query charge or unambiguous adduct information is needed for polarity screening.
+
+Optional fields include `SpecMZ`, `SpectrumID`, `Adduct`, and NPClassifier superclass, class, and pathway annotations.
+
+Use files from the **same processing run and ionization mode**. MZmine reprocessing may change feature IDs. Multiple GNPS rows per Scan ID trigger a review rather than silent hit selection.
+
+## Use in ChatGPT
+
+Install the skill, upload the volcano lists and matching GNPS file, and specify the acquisition mode.
+
+> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table and separate annotation and enrichment analyses for increased and decreased features.
+
+Replace “positive-ion mode” with “negative-ion mode” as appropriate.
+
+## Run locally
+
+Clone this repository and install the Python dependencies:
+
+```bash
+git clone https://github.com/xq0712105025/Poplar_untarget_phenolics.git
+cd Poplar_untarget_phenolics
+python -m pip install pandas numpy scipy openpyxl
+```
+
+Create a configuration file, for example `config.json`. Use paths valid on your computer:
+
+```json
+{
+  "volcano_files": [
+    "/path/to/Ko3vsWT_volcano.csv",
+    "/path/to/Ko6vsWT_volcano.csv",
+    "/path/to/Ko7vsWT_volcano.csv"
+  ],
+  "labels": ["Ko3vsWT", "Ko6vsWT", "Ko7vsWT"],
+  "mode": "positive",
+  "gnps_file": "/path/to/current_merged_results_with_gnps.tsv",
+  "output_dir": "/path/to/results",
+  "analysis_filename": "FBX215ko_leaf_undigest_up_down_separate_analysis_positive.xlsx"
+}
+```
+
+Run:
+
+```bash
+python scripts/analyze.py --config config.json
+```
+
+For four comparisons, add a fourth path and label. For intersection-only analysis, omit `gnps_file`. Use a fresh output directory for each run; existing output files are protected unless `"overwrite": true` is explicitly set.
+
+### Optional settings
+
+| Setting | Default | Purpose |
+|---|---:|---|
+| `min_score` | 0.75 | Minimum GNPS MQScore |
+| `min_peaks` | 6 | Minimum shared peaks |
+| `max_ppm` | 10 | Maximum absolute reported mass error |
+| `precursor_review_da` | 0.02 | Coarse feature/GNPS precursor consistency check |
+
+The 0.02 Da check detects possible run mismatches; it is **not** the identification mass-accuracy criterion.
+
+## Direction and annotation rules
+
+| Group | Rule |
+|---|---|
+| Up | Every comparison has `log2(FC) > 0` |
+| Down | Every comparison has `log2(FC) < 0` |
+| Mixed | Discordant signs or any zero |
+
+Mixed features remain in the output but are excluded from directional foregrounds.
+
+All ID matches are counted **before** quality filtering. Quality screening uses the configured score, shared-peak, and mass-error limits plus polarity compatibility. Explicit polarity conflicts and missing evidence are flagged.
+
+The legacy `High_Confidence` column means **spectral QC passed**, not that a metabolite identity is confirmed. Direct library annotations remain putative. Suspect, analogue, and conjugate names are preserved and excluded from direct-match enrichment.
+
+## Enrichment analysis
+
+Use a one-sided Fisher exact test (greater) and Benjamini–Hochberg correction separately within each output sheet, testing all background categories.
+
+| Sheet suffix | Background | Interpretation |
+|---|---|---|
+| `_Enrich` | All direct annotations among common features with assigned categories | HY5-reference-compatible; foreground and background have unequal QC filtering |
+| `_QCCommon` | QC-passing direct annotations among common features | Consistent-QC sensitivity analysis of category association with direction |
+| `_FullBG` | All QC-passing direct annotations in the supplied GNPS file | Exploratory comparison with the annotated GNPS background |
+
+Foregrounds are direction-specific, QC-passing direct matches. These backgrounds do not automatically represent the complete measured metabolome.
+
+Counts refer to **Scan IDs, not unique compounds**. NPClassifier pathways are biosynthetic classifications, not KEGG pathways. Empty eligible foregrounds produce header-only sheets and mean **not calculable**. Small foregrounds, particularly fewer than three features, require cautious interpretation.
+
+## Outputs
+
+- **Intersection workbook:** `intersection_<N>_<ABC…>_from_<K>_files_<mode>.xlsx`. Each comparison occupies five columns: Feature, FC, log2(FC), raw.pval, and -log10(p).
+- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, and reporting notes.
+- **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, and summary counts.
+
+Layouts follow the intersection reference and the HY5 directional-analysis reference used to develop this workflow. Bundled Excel assets contain headers/layouts rather than experimental datasets.
+
+## Validation
+
+Run the bundled checks:
+
+```bash
+python scripts/verify.py
+```
+
+The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, and empty intersections.
+
+## Repository contents
+
+| Path | Contents |
+|---|---|
+| [SKILL.md](SKILL.md) | Instructions for the assistant |
+| [scripts/analyze.py](scripts/analyze.py) | Analysis workflow |
+| [scripts/verify.py](scripts/verify.py) | Isolated verification cases |
+| [references/analysis-rules.md](references/analysis-rules.md) | Detailed methods and interpretation rules |
+| [assets/](assets/) | Header-only Excel layouts and skill icon |
+| [agents/openai.yaml](agents/openai.yaml) | Skill interface metadata |
+
+## Reporting guidance
+
+Describe unconfirmed signals as **features** or **putatively annotated features**. Do not treat a conjugate or suspect match as its named parent compound. Distinguish all GNPS matches from QC-passing and direct matches, state the enrichment background and FDR correction, and verify key structures with authentic standards before making definitive biological claims.
