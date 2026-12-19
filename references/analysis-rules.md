@@ -30,8 +30,11 @@ Report foreground/background counts, fold enrichment, odds ratio, raw P, FDR_BH 
 
 Intersection: one five-column group per source, merged comparison label in row 1, row 2 = Feature, FC, log2(FC), raw.pval, -log10(p). Align every group to the same ordered keys. Freeze headers, enable filters, retain source numeric precision; no index column.
 
-Directional analysis: README, Summary, Up_All_N, Down_All_N, Mixed_All_N, GNPS_Matched_N, Unmatched, Down_HC, Down_Direct, Up_HC, Up_Direct, directional Pathway/Class enrichment for each background, GNPS_Raw_Matched, GNPS_Background_QC_Direct, Classification_Coverage, PBJ_Plan. Preserve headers even when a sheet is empty. Include source filenames, mode, parameters, thresholds, background definitions, limitations, and input checksums in provenance. Use user-requested filenames where supplied; otherwise include mode to prevent overwriting.
+Directional analysis: README, Summary, Up_All_N, Down_All_N, Mixed_All_N, GNPS_Matched_N, Unmatched, Down_HC, Down_Direct, Up_HC, Up_Direct, directional Pathway/Class enrichment for each background, GNPS_Raw_Matched, GNPS_Background_QC_Direct, Classification_Coverage, PBJ_Plan, Flow_Features and Flow_Counts (when plotting enabled). Preserve headers even when a sheet is empty. Include source filenames, mode, parameters, thresholds, background definitions, limitations, and input checksums in provenance. Use user-requested filenames where supplied; otherwise include mode to prevent overwriting.
 
 ## Verification
 
 Reopen both XLSX files. Compare each intersection key and every numerical cell to source tables, verify directional totals and agreement with source log2FC, and verify all matched ID sets equal the direct set intersection before QC. Test a three-file and four-file case, zero/discordant directions, no-match/empty foreground, invalid IDs, duplicates, positive/negative charge, and duplicate GNPS hits. Do not accept a column-shift workaround that only validates counts.
+
+## Classification flow
+Generate direction-specific three-level count-based alluvial diagrams by default with QC-passing direct Up/Down feature records. See [classification flow](classification-flow.md) for exact hierarchy, ambiguity handling, and output checks. This does not change enrichment categories or statistics.

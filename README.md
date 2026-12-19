@@ -13,7 +13,8 @@ Designed for poplar phenolic profiling in **positive- or negative-ion mode**, ty
 5. Retain all matches and apply polarity-aware spectral-quality screening.
 6. Select supplied NPClassifier labels when complete; otherwise use a versioned offline name-based chemical taxonomy across the entire run.
 7. Perform separate chemical-class and broad pathway-family enrichment analyses for Up and Down features.
-8. Export the analysis workbook and input checksums.
+8. Generate separate and combined three-level classification flow diagrams (Sankey/alluvial plots).
+9. Export the analysis workbook, figures and input checksums.
 
 **This workflow extracts existing GNPS annotations. It does not run spectral-library searches, SIRIUS, or de novo structure identification.**
 
@@ -47,7 +48,7 @@ Use files from the **same processing run and ionization mode**. MZmine reprocess
 
 Install the skill, upload the volcano lists and matching GNPS file, and specify the acquisition mode.
 
-> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table and separate annotation and enrichment analyses for increased and decreased features.
+> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table, separate annotation and enrichment analyses, and three-level classification flow diagrams for increased and decreased features.
 
 Replace “positive-ion mode” with “negative-ion mode” as appropriate.
 
@@ -58,7 +59,7 @@ Clone this repository and install the Python dependencies:
 ```bash
 git clone https://github.com/xq0712105025/Poplar_untarget_phenolics.git
 cd Poplar_untarget_phenolics
-python -m pip install pandas numpy scipy openpyxl
+python -m pip install pandas numpy scipy openpyxl matplotlib
 ```
 
 Create a configuration file, for example `config.json`. Use paths valid on your computer:
@@ -94,6 +95,7 @@ For four comparisons, add a fourth path and label. For intersection-only analysi
 | `min_peaks` | 6 | Minimum shared peaks |
 | `max_ppm` | 10 | Maximum absolute reported mass error |
 | `precursor_review_da` | 0.02 | Coarse feature/GNPS precursor consistency check |
+| `classification_flow` | `true` | Generate Up, Down and combined classification diagrams; set `false` to skip plotting |
 
 The 0.02 Da check detects possible run mismatches; it is **not** the identification mass-accuracy criterion.
 
@@ -135,11 +137,54 @@ Foregrounds are direction-specific, QC-passing direct matches. These backgrounds
 
 Counts refer to **Scan IDs, not unique compounds**. NPClassifier pathways are biosynthetic classifications, not KEGG pathways; local pathway-family bins are distinct from NPClassifier and are clearly labeled by taxonomy. Empty eligible foregrounds produce header-only sheets and mean **not calculable**. Small foregrounds, particularly fewer than three features, require cautious interpretation.
 
+## Sankey / alluvial diagrams
+
+### Principle
+
+A **Sankey diagram** is a graphical representation of a quantitative flow. Nodes represent groups and ribbons connect groups, with ribbon width proportional to the quantity carried by each link. An **alluvial diagram** is a closely related representation of categorical data across ordered levels or dimensions. In this workflow, the ribbons track membership of LC–MS features across a hierarchical chemical taxonomy rather than physical transport or metabolic flux.
+
+Each panel contains three ordered columns:
+
+```text
+Pathway → Superclass → Class
+```
+
+- **Pathway:** broad chemical or biosynthetic-family classification.
+- **Superclass:** intermediate chemical family within its parent pathway.
+- **Class:** more specific chemical or structural category.
+- **Node count:** number of eligible features assigned to the node, shown in parentheses.
+- **Ribbon width:** number of eligible features following that specific parent-to-child link. Colors identify pathway families consistently in both panels.
+
+For example, in a hypothetical dataset containing five features under one shared pathway, if three belong to superclass A and two belong to superclass B, their outgoing ribbon widths have a 3:2 ratio. At each subsequent level, the child links divide the corresponding superclass count. With one path assigned per Scan ID, the total count is conserved across the three levels. This example is illustrative, not experimental data.
+
+### Application to untargeted metabolomics
+
+The module produces separate **Up** and **Down** panels using QC-passing putative direct GNPS library matches from the corresponding consistently increased or decreased features. Mixed, unmatched, suspect, and propagated annotations are excluded from this visualization. The counts represent **distinct LC–MS Scan IDs**, not necessarily distinct molecular structures.
+
+When supplied NPClassifier labels are the selected run-wide taxonomy, the plot uses their pathway, superclass and class labels. If the offline fallback is selected, it instead uses an explicitly labeled local figure hierarchy; this is not an NPClassifier prediction. For the local figure, flavonoids and C6–C3 phenylpropanoids share a broad phenylpropanoid-related parent for visual organization only; the grouping does not modify the original enrichment categories or statistics.
+
+Missing or ambiguous hierarchical assignments remain visible as unresolved or unclassified nodes. Unpaired multiple labels are not expanded into hypothetical links; every eligible feature is counted once. Node identity is contextual to its full parent path. Each direction has an independent ribbon-width scale, so compare the printed counts rather than absolute ribbon widths between Up and Down panels.
+
+### Interpretation and limitations
+
+A wide ribbon means that more eligible features share a classification path; it does **not** imply a larger fold change, greater total abundance, higher metabolic flux, pathway activation, or significant pathway enrichment. The plot is descriptive; enrichment significance is tested separately using Fisher's exact test and BH-FDR. Coverage and annotation uncertainty should be reported alongside the diagram.
+
+### Generate or regenerate figures
+
+The analysis script produces the flow diagrams automatically when a GNPS file is supplied. To regenerate them separately from an existing compatible analysis workbook, without reprocessing the volcano tables:
+
+```bash
+python scripts/plot_classification_flow.py --workbook /path/to/analysis.xlsx --output-dir /path/to/figures
+```
+
+Use a fresh output directory or explicitly specify `--overwrite`. The module produces individual Up and Down figures and a combined Up_Down figure as 300-dpi PNG and editable SVG. The full analysis workbook additionally records `Flow_Features` (one row per plotted feature, with its hierarchy and basis) and `Flow_Counts` (counts for each three-level path). The standalone plotting command exports the equivalent TSV tables. See [classification flow](references/classification-flow.md) for the exact mapping, multi-label handling and validation rules.
+
 ## Outputs
 
 - **Intersection workbook:** `intersection_<N>_<ABC…>_from_<K>_files_<mode>.xlsx`. Each comparison occupies five columns: Feature, FC, log2(FC), raw.pval, and -log10(p).
-- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, classification evidence, classification coverage, and reporting notes.
-- **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, summary counts, taxonomy, rule version, and classification coverage.
+- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, classification evidence, classification coverage, flow feature and count tables (when plotting is enabled), and reporting notes.
+- **Classification flow figures:** separate Up, Down and combined Up_Down panels in PNG (300 dpi) and SVG (editable text and vector ribbons); standalone command also exports feature and count TSVs.
+- **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, summary counts, taxonomy, rule version, classification coverage, and flow-figure paths and coverage where enabled.
 
 Layouts follow the intersection reference and the HY5 directional-analysis reference used to develop this workflow. Bundled Excel assets contain headers/layouts rather than experimental datasets.
 
@@ -151,7 +196,7 @@ Run the bundled checks:
 python scripts/verify.py
 ```
 
-The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, empty intersections, the fallback families, preservation of supplied NPClassifier labels, and consistent classified denominators.
+The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, empty intersections, the fallback families, preservation of supplied NPClassifier labels, consistent classified denominators, three-level node and link counts, ambiguous or missing hierarchies, empty-direction panels, and PNG/SVG generation.
 
 ## Repository contents
 
@@ -160,9 +205,11 @@ The analysis script reloads the exported intersection and checks every key and n
 | [SKILL.md](SKILL.md) | Instructions for the assistant |
 | [scripts/analyze.py](scripts/analyze.py) | Analysis workflow |
 | [scripts/classify.py](scripts/classify.py) | Versioned offline chemical classification |
+| [scripts/plot_classification_flow.py](scripts/plot_classification_flow.py) | Three-level directional Sankey/alluvial diagrams |
 | [scripts/verify.py](scripts/verify.py) | Isolated verification cases |
 | [references/analysis-rules.md](references/analysis-rules.md) | Detailed methods and interpretation rules |
 | [references/fallback-classification.md](references/fallback-classification.md) | Taxonomy selection, classification evidence, and coverage rules |
+| [references/classification-flow.md](references/classification-flow.md) | Flow diagram principles, hierarchy handling, and figure checks |
 | [assets/](assets/) | Header-only Excel layouts and skill icon |
 | [agents/openai.yaml](agents/openai.yaml) | Skill interface metadata |
 

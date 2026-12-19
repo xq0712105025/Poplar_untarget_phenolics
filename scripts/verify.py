@@ -62,6 +62,28 @@ def verify_fallback():
     g,taxonomy=classify_run(g);assert taxonomy=="NPClassifier (supplied)" and set(g.Analysis_Class)=={"Original class"}
     print("Fallback taxonomy, all ten target classes, tentative/unknown exclusion, preserved NP labels, consistent denominators and complete NP mode verified.")
 
+def verify_flow():
+    from plot_classification_flow import flow_records, flow_counts, tree_paths, render_flows
+    f=pd.DataFrame({"Direction":["Up","Up","Down","Down","Mixed"],"Scan_ID":["1","2","3","4","5"],
+        "Compound_Name":["a","b","c","d","e"],"NP_Pathway":["P","P","P","P","P"],
+        "NP_Superclass":["S","T","S;T",None,"S"],"NP_Class":["A","B","C","D","E"]})
+    r=flow_records(f,"NPClassifier (supplied)")
+    assert len(r)==4 and set(r.Hierarchy_status)=={"Classified","Incomplete","Ambiguous"}
+    assert flow_counts(r).Feature_count.sum()==4
+    for dr in ["Up","Down"]:
+        nodes,_=tree_paths(r[r.Direction==dr]);assert all(sum(c.values())==2 for c in nodes)
+    local=pd.DataFrame({"Direction":["Down","Down","Down"],"Scan_ID":["1","2","3"],"Compound_Name":["a","b","c"],
+                        "Analysis_Pathway":["Flavonoid families","Phenylpropanoid-related families",UNKNOWN],
+                        "Analysis_Class":["Flavonols","Hydroxycinnamic acids and derivatives",UNKNOWN],
+                        "Classification_Basis":["FOL","HCA","No rule"]})
+    r=flow_records(local,VERSION);assert len(r)==3 and (r.Pathway=="Phenylpropanoid-related families").sum()==2
+    assert (r.Hierarchy_status=="Unclassified").sum()==1
+    with tempfile.TemporaryDirectory() as tmp:
+        files=render_flows(r,VERSION,tmp)
+        assert len(files)==6 and all(Path(f).stat().st_size>0 for f in files)
+    print("Flow tests passed: branch counts, ambiguous/missing hierarchy, local grouping, empty direction, PNG/SVG.")
+
 if __name__=='__main__':
+    verify_flow()
     verify_fallback()
     verify()

@@ -163,6 +163,7 @@ def run(cfg):
     notes=[('Method','Exact full first-column intersection; exact integer Scan ID before slash matched to GNPS #Scan#. No additional differential p/FC threshold.'),('Mode',mode),('Direction','Up: every supplied log2FC >0; Down: every log2FC <0; Mixed: any discordance or zero. Mixed excluded from directional ORA.'),('QC',f'MQScore >= {cfg.get("min_score",.75)}, SharedPeaks >= {cfg.get("min_peaks",6)}, abs(MZErrorPPM) <= {cfg.get("max_ppm",10)}; polarity compatible. High_Confidence is a spectral QC flag, not a confirmed structure.'),('Reference enrichment','*_Enrich: HY5-compatible background includes all direct putative library annotations among common features with assigned category; foreground is QC-passing direction-specific direct matches. Unequal QC filtering is a possible bias; exploratory only.'),('Recommended sensitivity','*_QCCommon: same QC applied to foreground and common-feature background. Tests directional association within annotated common features, not enrichment versus all measured metabolites.'),('Full background','*_FullBG: all QC-passing direct annotations in supplied GNPS file; absent a full measured-feature table this is exploratory. Do not substitute previous-run or opposite-polarity IDs.'),('Statistics','One-sided Fisher exact greater; BH FDR separately per sheet across ALL categories in each background, including zero foreground hits. Counting unit is Scan ID, not unique molecule. Empty foreground/background: not calculable, never p=0.'),('Categories','Use a single run-wide taxonomy for all foregrounds and backgrounds. If either NP_Class or NP_Pathway is missing on any direct annotation, use the local name-rule taxonomy throughout; preserve input NP labels separately. Unclassified excluded from ORA denominators and reported. Local pathways are broad family bins, not NPClassifier/KEGG pathways or demonstrated biosynthetic flux.'),('Summary statistics','Mean_log2FC is arithmetic mean; Min_rawP is descriptive minimum, not combined significance. No synthetic statistics or assumed p-value cutoff.'),('Identity','Preserve all hits and non-hits. Conjugates/suspects are not confirmed parent structures. Leave unavailable formulas/InChIKeys blank; do not repurpose INCHI_AUX or copy suspect predicted formulas as confirmed.'),('Source checks','Every exported intersection numerical value checked against source after Excel reload; unique full keys and Scan IDs enforced. GNPS precursor m/z agreement checked within documented tolerance.')]
     notes.append(('Taxonomy used',taxonomy))
     notes.append(('Classification evidence','See Analysis_Class, Analysis_Pathway, Classification_Source, Classification_Basis and Classification_Confidence. Local rules are conditional on putative library names; no identity confirmation or structure prediction. Non-direct annotations are not classified.'))
+    notes.append(('Classification flow','Optional three-level count-based Sankey: QC-passing direct Up/Down features; one path per Scan ID, missing/ambiguous hierarchies retained explicitly; no Cartesian pairing or abundance weighting. Local hierarchies are not NPClassifier.'))
     notes.append(('Parameters',json.dumps(cfg,ensure_ascii=False)))
     sheets={'README':pd.DataFrame(notes,columns=['Item','Description'])}
     summary=[('All common features',n),('GNPS file unique scans',len(g)),('GNPS matched',len(matched)),('Unmatched',n-len(matched))]
@@ -187,6 +188,15 @@ def run(cfg):
     ap=out/(cfg.get('analysis_filename') or 'Poplar_untarget_phenolics_'+mode+'_analysis.xlsx')
     if ap.resolve()==ip.resolve():raise ValueError('Output filenames must differ')
     if ap.exists() and not cfg.get('overwrite',False):raise ValueError('Analysis output exists; use a fresh output_dir or explicitly authorized overwrite=true.')
+    if cfg.get('classification_flow',True):
+        from plot_classification_flow import flow_records, flow_counts, render_flows
+        flow=flow_records(direct,taxonomy)
+        counts=flow_counts(flow)
+        assert len(flow)==int(direct.Direction.isin(['Up','Down']).sum())
+        sheets['Flow_Features']=flow
+        sheets['Flow_Counts']=counts
+        report['classification_flow_files']=render_flows(flow,taxonomy,out,prefix=ap.stem+'_flow')
+        report['classification_flow_status']=[{'Direction':dr,'Total':int((flow.Direction==dr).sum()),'Fully_classified':int(((flow.Direction==dr)&(flow.Hierarchy_status=='Classified')).sum())} for dr in ['Up','Down']]
     workbook(ap,sheets)
     for sn,frame in sheets.items():assert len(pd.read_excel(ap,sheet_name=sn))==len(frame)
     assert len(matched)==len(set(b.Scan_ID)&set(g.Scan_ID))
