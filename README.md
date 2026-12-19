@@ -11,8 +11,9 @@ Designed for poplar phenolic profiling in **positive- or negative-ion mode**, ty
 3. Extract the integer before the first slash and match it exactly to GNPS `#Scan#`.
 4. Classify common features as Up, Down, or Mixed using all comparisons.
 5. Retain all matches and apply polarity-aware spectral-quality screening.
-6. Perform separate chemical-class and biosynthetic-pathway enrichment analyses for Up and Down features.
-7. Export the analysis workbook and input checksums.
+6. Select supplied NPClassifier labels when complete; otherwise use a versioned offline name-based chemical taxonomy across the entire run.
+7. Perform separate chemical-class and broad pathway-family enrichment analyses for Up and Down features.
+8. Export the analysis workbook and input checksums.
 
 **This workflow extracts existing GNPS annotations. It does not run spectral-library searches, SIRIUS, or de novo structure identification.**
 
@@ -38,7 +39,7 @@ Full feature strings must match exactly. Blank or duplicate keys require review.
 
 Provide the corresponding `*_merged_results_with_gnps.tsv` file. Required fields are `#Scan#`, `Compound_Name`, `MQScore`, `SharedPeaks`, and `MZErrorPPM`. Query charge or unambiguous adduct information is needed for polarity screening.
 
-Optional fields include `SpecMZ`, `SpectrumID`, `Adduct`, and NPClassifier superclass, class, and pathway annotations.
+Optional fields include `SpecMZ`, `SpectrumID`, `Adduct`, and NPClassifier superclass, class, and pathway annotations. Missing or incomplete class/pathway annotations automatically activate the offline fallback; no additional inputs or external API calls are required.
 
 Use files from the **same processing run and ionization mode**. MZmine reprocessing may change feature IDs. Multiple GNPS rows per Scan ID trigger a review rather than silent hit selection.
 
@@ -110,6 +111,16 @@ All ID matches are counted **before** quality filtering. Quality screening uses 
 
 The legacy `High_Confidence` column means **spectral QC passed**, not that a metabolite identity is confirmed. Direct library annotations remain putative. Suspect, analogue, and conjugate names are preserved and excluded from direct-match enrichment.
 
+## Automatic fallback chemical classification
+
+The workflow selects one consistent taxonomy per run. If valid NPClassifier class and pathway labels are present for every putative direct library annotation, it uses them. Otherwise it applies the same local, versioned name-based rules to every eligible direct annotation in the run, before selecting the directional foregrounds and backgrounds. Original NPClassifier fields are retained separately, including partially supplied labels.
+
+The fallback supports chemical families relevant to poplar phenolic profiling, including hydroxycinnamic acids and derivatives, flavonols, flavones, flavanones, dihydroflavonols, salicinoids, benzenoids, phenylalanine derivatives, organic acids, lipids and lipid derivatives, phenylethanoids, and additional plant metabolite families. Unsupported or conflicting names, non-direct annotations, and unmatched features remain `Unclassified`; they are not assigned a parent compound's category.
+
+Five columns document the selected classification: `Analysis_Class`, `Analysis_Pathway`, `Classification_Source`, `Classification_Basis`, and `Classification_Confidence`. The `Classification_Coverage` sheet records classified and total feature counts for each foreground and background and whether the test is calculable. Unclassified entries are excluded from both enrichment denominators. See [fallback classification](references/fallback-classification.md) for detailed rules.
+
+Local classifications are conditional on the putative library names, not structure-confirmed identities or independent NPClassifier predictions. Local pathway labels represent broad chemical/biosynthetic-family bins, not database pathways or evidence of pathway activation. Interpret the resulting enrichment as exploratory.
+
 ## Enrichment analysis
 
 Use a one-sided Fisher exact test (greater) and Benjamini–Hochberg correction separately within each output sheet, testing all background categories.
@@ -122,13 +133,13 @@ Use a one-sided Fisher exact test (greater) and Benjamini–Hochberg correction 
 
 Foregrounds are direction-specific, QC-passing direct matches. These backgrounds do not automatically represent the complete measured metabolome.
 
-Counts refer to **Scan IDs, not unique compounds**. NPClassifier pathways are biosynthetic classifications, not KEGG pathways. Empty eligible foregrounds produce header-only sheets and mean **not calculable**. Small foregrounds, particularly fewer than three features, require cautious interpretation.
+Counts refer to **Scan IDs, not unique compounds**. NPClassifier pathways are biosynthetic classifications, not KEGG pathways; local pathway-family bins are distinct from NPClassifier and are clearly labeled by taxonomy. Empty eligible foregrounds produce header-only sheets and mean **not calculable**. Small foregrounds, particularly fewer than three features, require cautious interpretation.
 
 ## Outputs
 
 - **Intersection workbook:** `intersection_<N>_<ABC…>_from_<K>_files_<mode>.xlsx`. Each comparison occupies five columns: Feature, FC, log2(FC), raw.pval, and -log10(p).
-- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, and reporting notes.
-- **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, and summary counts.
+- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, classification evidence, classification coverage, and reporting notes.
+- **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, summary counts, taxonomy, rule version, and classification coverage.
 
 Layouts follow the intersection reference and the HY5 directional-analysis reference used to develop this workflow. Bundled Excel assets contain headers/layouts rather than experimental datasets.
 
@@ -140,7 +151,7 @@ Run the bundled checks:
 python scripts/verify.py
 ```
 
-The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, and empty intersections.
+The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, empty intersections, the fallback families, preservation of supplied NPClassifier labels, and consistent classified denominators.
 
 ## Repository contents
 
@@ -148,8 +159,10 @@ The analysis script reloads the exported intersection and checks every key and n
 |---|---|
 | [SKILL.md](SKILL.md) | Instructions for the assistant |
 | [scripts/analyze.py](scripts/analyze.py) | Analysis workflow |
+| [scripts/classify.py](scripts/classify.py) | Versioned offline chemical classification |
 | [scripts/verify.py](scripts/verify.py) | Isolated verification cases |
 | [references/analysis-rules.md](references/analysis-rules.md) | Detailed methods and interpretation rules |
+| [references/fallback-classification.md](references/fallback-classification.md) | Taxonomy selection, classification evidence, and coverage rules |
 | [assets/](assets/) | Header-only Excel layouts and skill icon |
 | [agents/openai.yaml](agents/openai.yaml) | Skill interface metadata |
 

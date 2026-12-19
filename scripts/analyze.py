@@ -9,6 +9,8 @@ from scipy.stats import fisher_exact
 from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
+from classify import classify_run, FIELDS, UNKNOWN, valid_np, VERSION
+
 EC = ['Category','Foreground_hits','Foreground_total','Background_hits','Background_total','Fold_enrichment','Odds_ratio','P_value','FDR_BH','MinusLog10FDR']
 
 def scan_id(value):
@@ -32,15 +34,15 @@ def annotation_type(name):
     return 'Direct library match (putative)'
 
 def enrich(fg,bg,col):
-    bg=bg[bg[col].notna() & bg[col].astype(str).str.strip().ne('')].copy()
+    bg=bg.loc[bg[col].map(valid_np).astype(bool)].copy()
     fg=fg[fg.Scan_ID.isin(bg.Scan_ID)]
     if fg.empty or bg.empty: return pd.DataFrame(columns=EC)
     def labels(v):
         s=str(v).strip()
         if s.startswith('['):
-            try: return set(str(x).strip() for x in json.loads(s.replace("'",'"')) if str(x).strip())
+            try: return set(str(x).strip() for x in json.loads(s.replace("'",'"')) if valid_np(str(x)))
             except (ValueError,TypeError): pass
-        return set(x.strip() for x in s.split(';') if x.strip())
+        return set(x.strip() for x in s.split(';') if valid_np(x))
     bs=bg[col].map(labels);fs=fg[col].map(labels);N=len(bg);n=len(fg);rows=[]
     for cat in sorted(set().union(*bs)):
         K=sum(cat in a for a in bs);k=sum(cat in a for a in fs)
@@ -144,10 +146,12 @@ def run(cfg):
     g['QC_Failure_Reason']=['; '.join(t for ok,t in [(pd.notna(r.MQScore) and r.MQScore>=cfg.get('min_score',.75),'MQScore'),(pd.notna(r.SharedPeaks) and r.SharedPeaks>=cfg.get('min_peaks',6),'SharedPeaks'),(pd.notna(r.MZErrorPPM) and abs(r.MZErrorPPM)<=cfg.get('max_ppm',10),'MZErrorPPM'),(r.Polarity_Status=='Compatible','Polarity'),(r.Annotation_Type!='Unannotated','No name')] if not ok) for r in g.itertuples()]
     for c in ['Adduct','IonMode','Formula','InChIKey','NP_Superclass','NP_Class','NP_Pathway','SpectrumID','SpecMZ']:
         if c not in g:g[c]=np.nan
+    g,taxonomy=classify_run(g)
     g['Library_USI']=g.SpectrumID.map(lambda x:'mzspec:GNPS:GNPS-LIBRARY:'+str(x) if pd.notna(x) else '')
-    ac=['Compound_Name','Annotation_Type','High_Confidence','QC_Failure_Reason','Polarity_Status','MQScore','SharedPeaks','MZErrorPPM','Adduct','IonMode','Formula','InChIKey','NP_Superclass','NP_Class','NP_Pathway','Library_USI','SpecMZ']
+    ac=['Compound_Name','Annotation_Type','High_Confidence','QC_Failure_Reason','Polarity_Status','MQScore','SharedPeaks','MZErrorPPM','Adduct','IonMode','Formula','InChIKey','NP_Superclass','NP_Class','NP_Pathway','Library_USI','SpecMZ']+FIELDS
     d=b.merge(g[['Scan_ID']+ac],on='Scan_ID',how='left',validate='one_to_one',indicator=True)
     d['GNPS_Matched']=np.where(d['_merge'].eq('both'),'Yes','No');d=d.drop(columns='_merge')
+    d.loc[d.GNPS_Matched.eq('No'),FIELDS]=[UNKNOWN,UNKNOWN,'No GNPS match','No annotation available','Unclassified']
     d['Precursor_difference_Da']=d.mz-pd.to_numeric(d.SpecMZ,errors='coerce')
     mismatch=d[d.Precursor_difference_Da.abs()>cfg.get('precursor_review_da',.02)]
     if len(mismatch):
@@ -156,7 +160,9 @@ def run(cfg):
     matched=d[d.GNPS_Matched=='Yes'];hc=d[d.High_Confidence=='Yes'];direct=hc[hc.Annotation_Type.eq('Direct library match (putative)')]
     legacy=d[d.Annotation_Type.eq('Direct library match (putative)')]
     full=g[g.High_Confidence.eq('Yes')&g.Annotation_Type.eq('Direct library match (putative)')]
-    notes=[('Method','Exact full first-column intersection; exact integer Scan ID before slash matched to GNPS #Scan#. No additional differential p/FC threshold.'),('Mode',mode),('Direction','Up: every supplied log2FC >0; Down: every log2FC <0; Mixed: any discordance or zero. Mixed excluded from directional ORA.'),('QC',f'MQScore >= {cfg.get("min_score",.75)}, SharedPeaks >= {cfg.get("min_peaks",6)}, abs(MZErrorPPM) <= {cfg.get("max_ppm",10)}; polarity compatible. High_Confidence is a spectral QC flag, not a confirmed structure.'),('Reference enrichment','*_Enrich: HY5-compatible background includes all direct putative library annotations among common features with assigned category; foreground is QC-passing direction-specific direct matches. Unequal QC filtering is a possible bias; exploratory only.'),('Recommended sensitivity','*_QCCommon: same QC applied to foreground and common-feature background. Tests directional association within annotated common features, not enrichment versus all measured metabolites.'),('Full background','*_FullBG: all QC-passing direct annotations in supplied GNPS file; absent a full measured-feature table this is exploratory. Do not substitute previous-run or opposite-polarity IDs.'),('Statistics','One-sided Fisher exact greater; BH FDR separately per sheet across ALL categories in each background, including zero foreground hits. Counting unit is Scan ID, not unique molecule. Empty foreground/background: not calculable, never p=0.'),('Categories','Use supplied NPClassifier labels; split semicolons or JSON arrays. Missing classifications remain blank. NP_Pathway is not KEGG; do not infer identities/classes from speculative parent names.'),('Summary statistics','Mean_log2FC is arithmetic mean; Min_rawP is descriptive minimum, not combined significance. No synthetic statistics or assumed p-value cutoff.'),('Identity','Preserve all hits and non-hits. Conjugates/suspects are not confirmed parent structures. Leave unavailable formulas/InChIKeys blank; do not repurpose INCHI_AUX or copy suspect predicted formulas as confirmed.'),('Source checks','Every exported intersection numerical value checked against source after Excel reload; unique full keys and Scan IDs enforced. GNPS precursor m/z agreement checked within documented tolerance.')]
+    notes=[('Method','Exact full first-column intersection; exact integer Scan ID before slash matched to GNPS #Scan#. No additional differential p/FC threshold.'),('Mode',mode),('Direction','Up: every supplied log2FC >0; Down: every log2FC <0; Mixed: any discordance or zero. Mixed excluded from directional ORA.'),('QC',f'MQScore >= {cfg.get("min_score",.75)}, SharedPeaks >= {cfg.get("min_peaks",6)}, abs(MZErrorPPM) <= {cfg.get("max_ppm",10)}; polarity compatible. High_Confidence is a spectral QC flag, not a confirmed structure.'),('Reference enrichment','*_Enrich: HY5-compatible background includes all direct putative library annotations among common features with assigned category; foreground is QC-passing direction-specific direct matches. Unequal QC filtering is a possible bias; exploratory only.'),('Recommended sensitivity','*_QCCommon: same QC applied to foreground and common-feature background. Tests directional association within annotated common features, not enrichment versus all measured metabolites.'),('Full background','*_FullBG: all QC-passing direct annotations in supplied GNPS file; absent a full measured-feature table this is exploratory. Do not substitute previous-run or opposite-polarity IDs.'),('Statistics','One-sided Fisher exact greater; BH FDR separately per sheet across ALL categories in each background, including zero foreground hits. Counting unit is Scan ID, not unique molecule. Empty foreground/background: not calculable, never p=0.'),('Categories','Use a single run-wide taxonomy for all foregrounds and backgrounds. If either NP_Class or NP_Pathway is missing on any direct annotation, use the local name-rule taxonomy throughout; preserve input NP labels separately. Unclassified excluded from ORA denominators and reported. Local pathways are broad family bins, not NPClassifier/KEGG pathways or demonstrated biosynthetic flux.'),('Summary statistics','Mean_log2FC is arithmetic mean; Min_rawP is descriptive minimum, not combined significance. No synthetic statistics or assumed p-value cutoff.'),('Identity','Preserve all hits and non-hits. Conjugates/suspects are not confirmed parent structures. Leave unavailable formulas/InChIKeys blank; do not repurpose INCHI_AUX or copy suspect predicted formulas as confirmed.'),('Source checks','Every exported intersection numerical value checked against source after Excel reload; unique full keys and Scan IDs enforced. GNPS precursor m/z agreement checked within documented tolerance.')]
+    notes.append(('Taxonomy used',taxonomy))
+    notes.append(('Classification evidence','See Analysis_Class, Analysis_Pathway, Classification_Source, Classification_Basis and Classification_Confidence. Local rules are conditional on putative library names; no identity confirmation or structure prediction. Non-direct annotations are not classified.'))
     notes.append(('Parameters',json.dumps(cfg,ensure_ascii=False)))
     sheets={'README':pd.DataFrame(notes,columns=['Item','Description'])}
     summary=[('All common features',n),('GNPS file unique scans',len(g)),('GNPS matched',len(matched)),('Unmatched',n-len(matched))]
@@ -164,11 +170,18 @@ def run(cfg):
         sub=d[d.Direction.eq(dr)];sheets[f'{dr}_All_{len(sub)}']=sub
         summary.extend([(dr+' features',len(sub)),(dr+' GNPS matches',int(sub.GNPS_Matched.eq('Yes').sum())),(dr+' QC matches',int(sub.High_Confidence.eq('Yes').sum()))])
     sheets[f'GNPS_Matched_{len(matched)}']=matched;sheets['Unmatched']=d[d.GNPS_Matched=='No']
+    coverage=[]
     for dr in ['Down','Up']:
         fg=direct[direct.Direction.eq(dr)];sheets[dr+'_HC']=hc[hc.Direction.eq(dr)];sheets[dr+'_Direct']=fg
         summary.append((dr+' QC direct',len(fg)))
-        for label,col in [('Pathway','NP_Pathway'),('Class','NP_Class')]:
-            for ending,bg in [('Enrich',legacy),('QCCommon',direct),('FullBG',full)]:sheets[f'{dr}_{label}_{ending}']=enrich(fg,bg,col)
+        for label,col in [('Pathway','Analysis_Pathway'),('Class','Analysis_Class')]:
+            for ending,bg in [('Enrich',legacy),('QCCommon',direct),('FullBG',full)]:
+                result=enrich(fg,bg,col)
+                result['Taxonomy']=taxonomy
+                sheets[f'{dr}_{label}_{ending}']=result
+                coverage.append((dr,label,ending,taxonomy,len(fg),int(fg[col].map(valid_np).sum()),len(bg),int(bg[col].map(valid_np).sum()),'Calculated' if len(result) else 'Not calculable'))
+    summary.extend([('Taxonomy used',taxonomy),('QC direct classified (common)',int(direct.Analysis_Class.map(valid_np).sum())),('QC direct unclassified (common)',int((~direct.Analysis_Class.map(valid_np).astype(bool)).sum())),('QC direct classified (full GNPS)',int(full.Analysis_Class.map(valid_np).sum())),('QC direct unclassified (full GNPS)',int((~full.Analysis_Class.map(valid_np).astype(bool)).sum()))])
+    sheets['Classification_Coverage']=pd.DataFrame(coverage,columns=['Direction','Level','Background','Taxonomy','Foreground_all','Foreground_classified','Background_all','Background_classified','Status'])
     sheets['Summary']=pd.DataFrame(summary,columns=['Metric','Value']);sheets['GNPS_Raw_Matched']=g[g.Scan_ID.isin(b.Scan_ID)];sheets['GNPS_Background_QC_Direct']=full
     sheets['PBJ_Plan']=pd.DataFrame([('Reporting','Describe features and putative annotations; report Up/Down/Mixed, matching coverage, QC rule, backgrounds and FDR. Do not claim pathway activation or significant metabolite changes without supporting thresholds/validation.'),('Priority','Review extreme fold changes using raw peak areas and WT detection; validate key identities using standards. Small foregrounds (<3) are particularly exploratory.')],columns=['Item','Recommendation'])
     ap=out/(cfg.get('analysis_filename') or 'Poplar_untarget_phenolics_'+mode+'_analysis.xlsx')
@@ -178,6 +191,7 @@ def run(cfg):
     for sn,frame in sheets.items():assert len(pd.read_excel(ap,sheet_name=sn))==len(frame)
     assert len(matched)==len(set(b.Scan_ID)&set(g.Scan_ID))
     report.update(analysis_file=str(ap),matched=len(matched),matches_by_direction=matched.Direction.value_counts().to_dict(),qc_by_direction=hc.Direction.value_counts().to_dict(),direct_by_direction=direct.Direction.value_counts().to_dict())
+    report.update(taxonomy=taxonomy, classification_rule_version=VERSION, classification_coverage=coverage)
     provenance={'inputs':[{ 'file':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths+[gp]],'report':report,'configuration':cfg}
     (out/'analysis_provenance.json').write_text(json.dumps(provenance,indent=2,ensure_ascii=False))
     print(json.dumps(report,ensure_ascii=False));return report

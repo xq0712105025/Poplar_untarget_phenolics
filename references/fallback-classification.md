@@ -1,0 +1,16 @@
+# Offline fallback chemical classification
+
+## Select one taxonomy per run
+Preserve input NP_Class, NP_Superclass and NP_Pathway verbatim. If both NP_Class and NP_Pathway are populated with valid labels for every putative direct GNPS annotation in the run (including lower-QC direct hits in the legacy background), use supplied NPClassifier labels. Otherwise switch the entire run, at both classification levels, to the local name rules in scripts/classify.py. Do not mix NPClassifier and local bins in one test. Never call an external service automatically.
+
+## Local rules
+The versioned module applies deterministic, case-insensitive named chemical-family aliases to GNPS Compound_Name. It does not infer chemical structures from names, run NPClassifier, or confirm identities. The source is the reported library name and the matched rule; confidence is rule-supported conditional on the putative identity, not a probability or spectral match score. No name rule or conflicting rules yields Unclassified. No parent-name assignment to conjugates, suspects, analogues or other non-direct annotations. Unmatched features also remain Unclassified. Explicit structural names without a supported alias remain Unclassified, even when a SMILES is available; do not guess. Additional rule coverage requires a documented, versioned update and tests.
+
+Local classes include hydroxycinnamic acids and derivatives, flavonols, flavones, flavanones, dihydroflavonols, salicinoids, benzenoids, phenylalanine derivatives, organic acids, lipids and lipid derivatives, and additional families such as phenylethanoids (including 2-phenylethyl glycosides), sugars, nucleotides, coumarins, anthocyanins and flavan-3-ols. Broad Analysis_Pathway bins (e.g. Flavonoid families or Aromatic amino acid families) are chemical/biosynthetic-family groupings, not database pathways or evidence of pathway activity. Benzenoids here are primarily C6-C1/simple benzenoid families; phenylethanoids are separate.
+
+## Output and statistics
+- Analysis_Class and Analysis_Pathway: selected categories; original NP columns never overwritten.
+- Classification_Source: local rule version or supplied NPClassifier; Classification_Basis: matched rule ID and text, supplied label origin or reason for Unclassified; Classification_Confidence: rule-supported conditional on putative annotation, as supplied, or Unclassified.
+- Classification_Coverage: counts of eligible foreground/background features before and after classification, taxonomy and calculability for all 12 enrichment tests. Summary and JSON provenance also record taxonomy and coverage.
+- Same mapping on each GNPS Scan ID before selecting foreground/background. Exclude Unclassified or missing labels from both denominators and report coverage. Apply original one-sided Fisher test and BH over all valid categories including zero foreground hits. Preserve legacy unequal-QC background for compatibility; prefer QCCommon and FullBG sensitivity with equal QC. Report no eligible classified foreground as not calculable, not nonsignificant.
+- A local rule-based enrichment is exploratory and may be biased by annotation/classification coverage. Do not present it as NPClassifier enrichment. Treat raw library names, classification confidence and spectral QC as separate evidence; neither confirms metabolite identity.

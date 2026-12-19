@@ -3,7 +3,8 @@
 import tempfile
 from pathlib import Path
 import pandas as pd
-from analyze import run
+from analyze import run, enrich
+from classify import classify_run, local_classify, DIRECT, UNKNOWN, VERSION
 
 def verify():
     with tempfile.TemporaryDirectory(prefix='poplar-skill-check-') as tmp:
@@ -29,4 +30,38 @@ def verify():
         r=run({**cfg,'output_dir':str(t/'empty')});assert r['intersection_count']==0 and r['matched']==0
     print('Four-file, Mixed, polarity conflict, empty foreground, duplicate GNPS and empty intersection checks passed.')
 
-if __name__=='__main__':verify()
+def verify_fallback():
+    expected = [
+        ("Chlorogenic acid - 30 eV M-H","Hydroxycinnamic acids and derivatives"),
+        ("kaempferol-3-O-rutinoside [M-H]-","Flavonols"),
+        ("apigenin-7-glucoside","Flavones"),
+        ("naringenin","Flavanones"),
+        ("taxifolin","Dihydroflavonols"),
+        ("salicortin","Salicinoids"),
+        ("gentisic acid 5-O-glucoside","Benzenoids"),
+        ("N-Acetyl-L-phenylalanine","Phenylalanine derivatives"),
+        ("D-SACCHARIC ACID","Organic acids"),
+        ("PE(18:2/0:0)","Lipids and lipid derivatives"),
+        ("2-Phenylethyl D-rutinoside","Phenylethanoids"),
+        ("UDP-glucose","Nucleosides, nucleotides and nucleotide sugars"),
+        ("MEGxp0_000108",UNKNOWN),
+        ("quercetin and naringenin",UNKNOWN),
+    ]
+    for name,category in expected:
+        assert local_classify(name,DIRECT)[0] == category,(name,category)
+    assert local_classify("Conjugate of quercetin","Network propagated conjugate")[0]==UNKNOWN
+    assert local_classify("Suspect related to rutin","Suspect related annotation")[0]==UNKNOWN
+    g=pd.DataFrame({"Scan_ID":["1","2","3"],"Compound_Name":["rutin","salicortin","unknown"],"Annotation_Type":[DIRECT]*3,"NP_Class":["Supplied",None,"Supplied"],"NP_Pathway":["Supplied","Supplied","Supplied"]})
+    g,taxonomy=classify_run(g);assert taxonomy==VERSION
+    assert list(g.Analysis_Class)==["Flavonols","Salicinoids",UNKNOWN]
+    assert g.NP_Class.iloc[0]=="Supplied"
+    result=enrich(g.iloc[[0,2]],g,"Analysis_Class");assert set(result.Category)=={"Flavonols","Salicinoids"}
+    assert (result.Foreground_total==1).all() and (result.Background_total==2).all()
+    assert enrich(g.iloc[[2]],g,"Analysis_Class").empty
+    g["NP_Class"]="Original class";g["NP_Pathway"]="Original pathway"
+    g,taxonomy=classify_run(g);assert taxonomy=="NPClassifier (supplied)" and set(g.Analysis_Class)=={"Original class"}
+    print("Fallback taxonomy, all ten target classes, tentative/unknown exclusion, preserved NP labels, consistent denominators and complete NP mode verified.")
+
+if __name__=='__main__':
+    verify_fallback()
+    verify()

@@ -18,11 +18,11 @@ Classify names beginning with Conjugate of as network propagated conjugates, Sus
 
 Match the HY5 reference structure but expose its statistical limitation:
 
-- `*_Enrich`: legacy/HY5-compatible analysis: foreground = direction-specific QC-passing direct matches; background = all direct annotations in common features having the relevant NPClassifier category. Quality filtering differs between foreground/background; interpret cautiously.
+- `*_Enrich`: legacy/HY5-compatible analysis: foreground = direction-specific QC-passing direct matches; background = all direct annotations in common features having a valid category in the selected run-wide taxonomy. Quality filtering differs between foreground/background; interpret cautiously.
 - `*_QCCommon`: preferred sensitivity with equal QC on both foreground and background. Background = QC-passing direct common features, including both directions and Mixed. This tests association of category with direction within the annotated differential intersection, not enrichment versus the whole metabolome.
 - `*_FullBG`: supplementary background = all QC-passing direct GNPS annotations with assigned category in this uploaded run. Because the GNPS table is not necessarily the complete measured-feature universe, describe this as exploratory. If a complete feature universe is uploaded, restrict background to measured/tested IDs and record that choice; do not use other runs or acquisition modes.
 
-For each category use one-sided Fisher exact (greater), table [[k,n-k],[K-k,N-K-n+k]], where foreground is a subset of background. Apply BH independently per sheet across all background categories, including zero foreground hits. Count Scan IDs; do not claim unique-molecule counts. Split semicolon or JSON-array multiclass labels; count a feature at most once per category. Do not infer missing categories from an analogue's parent name. NP_Pathway is an NPClassifier biosynthetic classification, not a KEGG pathway.
+For each category use one-sided Fisher exact (greater), table [[k,n-k],[K-k,N-K-n+k]], where foreground is a subset of background. Apply BH independently per sheet across all background categories, including zero foreground hits. Count Scan IDs; do not claim unique-molecule counts. Split semicolon or JSON-array multiclass labels; count a feature at most once per category. Do not infer missing categories from an analogue's parent name. NP_Pathway is an NPClassifier biosynthetic classification, not a KEGG pathway. Use Analysis_Class and Analysis_Pathway for ORA. Refer to [fallback classification](fallback-classification.md) for selection, rule evidence, confidence, coverage and exclusions.
 
 Report foreground/background counts, fold enrichment, odds ratio, raw P, FDR_BH and -log10(FDR). Empty foreground/background: keep header-only table, explain not calculable. Foregrounds below three features are particularly exploratory. Do not report raw p significance after FDR fails.
 
@@ -30,7 +30,7 @@ Report foreground/background counts, fold enrichment, odds ratio, raw P, FDR_BH 
 
 Intersection: one five-column group per source, merged comparison label in row 1, row 2 = Feature, FC, log2(FC), raw.pval, -log10(p). Align every group to the same ordered keys. Freeze headers, enable filters, retain source numeric precision; no index column.
 
-Directional analysis: README, Summary, Up_All_N, Down_All_N, Mixed_All_N, GNPS_Matched_N, Unmatched, Down_HC, Down_Direct, Up_HC, Up_Direct, directional Pathway/Class enrichment for each background, GNPS_Raw_Matched, GNPS_Background_QC_Direct, PBJ_Plan. Preserve headers even when a sheet is empty. Include source filenames, mode, parameters, thresholds, background definitions, limitations, and input checksums in provenance. Use user-requested filenames where supplied; otherwise include mode to prevent overwriting.
+Directional analysis: README, Summary, Up_All_N, Down_All_N, Mixed_All_N, GNPS_Matched_N, Unmatched, Down_HC, Down_Direct, Up_HC, Up_Direct, directional Pathway/Class enrichment for each background, GNPS_Raw_Matched, GNPS_Background_QC_Direct, Classification_Coverage, PBJ_Plan. Preserve headers even when a sheet is empty. Include source filenames, mode, parameters, thresholds, background definitions, limitations, and input checksums in provenance. Use user-requested filenames where supplied; otherwise include mode to prevent overwriting.
 
 ## Verification
 
