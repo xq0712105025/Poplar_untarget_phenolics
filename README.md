@@ -157,6 +157,10 @@ Pathway → Superclass → Class
 
 For example, in a hypothetical dataset containing five features under one shared pathway, if three belong to superclass A and two belong to superclass B, their outgoing ribbon widths have a 3:2 ratio. At each subsequent level, the child links divide the corresponding superclass count. With one path assigned per Scan ID, the total count is conserved across the three levels. This example is illustrative, not experimental data.
 
+![Illustrative three-level Sankey / alluvial diagram showing five hypothetical features divided among pathway, superclass and class nodes](assets/sankey-alluvial-example.svg)
+
+*Figure. Synthetic illustration of count conservation across the three classification levels. The numbers in parentheses are feature counts. Ribbon widths reflect the number of features following each path; colors distinguish the illustrative branches.*
+
 ### Application to untargeted metabolomics
 
 The module produces separate **Up** and **Down** panels using QC-passing putative direct GNPS library matches from the corresponding consistently increased or decreased features. Mixed, unmatched, suspect, and propagated annotations are excluded from this visualization. The counts represent **distinct LC–MS Scan IDs**, not necessarily distinct molecular structures.
@@ -210,7 +214,7 @@ The analysis script reloads the exported intersection and checks every key and n
 | [references/analysis-rules.md](references/analysis-rules.md) | Detailed methods and interpretation rules |
 | [references/fallback-classification.md](references/fallback-classification.md) | Taxonomy selection, classification evidence, and coverage rules |
 | [references/classification-flow.md](references/classification-flow.md) | Flow diagram principles, hierarchy handling, and figure checks |
-| [assets/](assets/) | Header-only Excel layouts and skill icon |
+| [assets/](assets/) | Header-only Excel layouts, skill icon and synthetic Sankey diagram |
 | [agents/openai.yaml](agents/openai.yaml) | Skill interface metadata |
 
 ## Reporting guidance

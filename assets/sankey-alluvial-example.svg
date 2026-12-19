@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" role="img" aria-labelledby="title desc">
+  <title id="title">Sankey / alluvial diagram: illustrative hierarchical classification</title>
+  <desc id="desc">Five hypothetical LC-MS features follow one pathway. Three pass through superclass A, splitting into class A1 with two features and A2 with one feature. Two pass through superclass B and enter class B1. At each level the total count is five.</desc>
+  <rect x="0" y="0" width="960" height="410" rx="16" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#233242">
+    <text x="32" y="35" font-size="22" font-weight="700">Sankey / alluvial diagram: hierarchical classification</text>
+    <text x="32" y="58" font-size="13" fill="#627181">Illustrative example · five hypothetical LC–MS features</text>
+    <text x="32" y="94" font-size="17" font-weight="700">Pathway</text>
+    <text x="368" y="94" font-size="17" font-weight="700">Superclass</text>
+    <text x="740" y="94" font-size="17" font-weight="700">Class</text>
+  </g>
+  <g fill-opacity=".55">
+    <path d="M150 121 C240 121 290 116 400 116 L400 215 C290 215 240 220 150 220 Z" fill="#7EAACB"/>
+    <path d="M150 220 C240 220 290 240 400 240 L400 306 C290 306 240 286 150 286 Z" fill="#AA92C9"/>
+    <path d="M415 116 C520 116 580 108 700 108 L700 174 C580 174 520 182 415 182 Z" fill="#7EAACB"/>
+    <path d="M415 182 C520 182 580 184 700 184 L700 217 C580 217 520 215 415 215 Z" fill="#7EAACB"/>
+    <path d="M415 240 C520 240 580 240 700 240 L700 306 C580 306 520 306 415 306 Z" fill="#AA92C9"/>
+  </g>
+  <g>
+    <rect x="135" y="121" width="15" height="165" rx="2" fill="#334C63"/>
+    <rect x="400" y="116" width="15" height="99" rx="2" fill="#437AA5"/>
+    <rect x="400" y="240" width="15" height="66" rx="2" fill="#8C73A9"/>
+    <rect x="700" y="108" width="15" height="66" rx="2" fill="#437AA5"/>
+    <rect x="700" y="184" width="15" height="33" rx="2" fill="#437AA5"/>
+    <rect x="700" y="240" width="15" height="66" rx="2" fill="#8C73A9"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#233242" font-size="15" font-weight="600">
+    <text x="32" y="200">Pathway (5)</text>
+    <rect x="435" y="143" width="145" height="28" rx="5" fill="#ffffff" fill-opacity=".92"/>
+    <text x="445" y="162">Superclass A (3)</text>
+    <rect x="435" y="259" width="145" height="28" rx="5" fill="#ffffff" fill-opacity=".92"/>
+    <text x="445" y="278">Superclass B (2)</text>
+    <text x="732" y="146">Class A1 (2)</text>
+    <text x="732" y="205">Class A2 (1)</text>
+    <text x="732" y="278">Class B1 (2)</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#4B5C6A">
+    <line x1="32" y1="330" x2="928" y2="330" stroke="#D8DFE5"/>
+    <text x="32" y="354" font-weight="700" fill="#233242">Total: 5 features at each level</text>
+    <text x="32" y="378">Ribbon width is proportional to feature count (3:2 at the first split), not metabolic flux.</text>
+    <text x="32" y="397" font-size="12" fill="#71808C">Synthetic data only; not experimental results. Branch colors distinguish the illustrative links.</text>
+  </g>
+</svg>
