@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1017.4752pt" height="388.896916pt" viewBox="0 0 1017.4752 388.896916" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-19T20:01:27.871163</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 388.896916 
+L 1017.4752 388.896916 
+L 1017.4752 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 273.056458 63.144926 
+C 340.837161 63.144926 346.485553 63.144926 414.266256 63.144926 
+L 414.266256 82.228071 
+C 346.485553 82.228071 340.837161 82.228071 273.056458 82.228071 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #b66ba1; opacity: 0.43"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 273.056458 116.577733 
+C 340.837161 116.577733 346.485553 116.577733 414.266256 116.577733 
+L 414.266256 135.660878 
+C 346.485553 135.660878 340.837161 135.660878 273.056458 135.660878 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #38a38c; opacity: 0.43"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 603.208944 63.144926 
+C 679.581567 63.144926 685.945953 63.144926 762.318576 63.144926 
+L 762.318576 82.228071 
+C 685.945953 82.228071 679.581567 82.228071 603.208944 82.228071 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #b66ba1; opacity: 0.43"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 603.208944 116.577733 
+C 679.581567 116.577733 685.945953 116.577733 762.318576 116.577733 
+L 762.318576 135.660878 
+C 685.945953 135.660878 679.581567 135.660878 603.208944 135.660878 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #38a38c; opacity: 0.43"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start" x="11.52" y="22.917656" transform="rotate(-0 11.52 22.917656)">A   Increased features</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4c5863" x="1005.9552" y="22.917656" transform="rotate(-0 1005.9552 22.917656)">2 QC-passing direct features  |  2 fully classified</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="16.492176" y="33.753066" transform="rotate(-0 16.492176 33.753066)">Pathway family</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="414.266256" y="33.753066" transform="rotate(-0 414.266256 33.753066)">Superclass (local)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="792.151632" y="33.753066" transform="rotate(-0 792.151632 33.753066)">Class (local)</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 260.1288 63.144926 
+L 273.056458 63.144926 
+L 273.056458 82.228071 
+L 260.1288 82.228071 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #b66ba1"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="16.492176" y="75.307905" transform="rotate(-0 16.492176 75.307905)">Aromatic amino acid families (1)</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 260.1288 116.577733 
+L 273.056458 116.577733 
+L 273.056458 135.660878 
+L 260.1288 135.660878 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #38a38c"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="16.492176" y="128.740712" transform="rotate(-0 16.492176 128.740712)">Organic acid families (1)</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 414.266256 63.144926 
+L 603.208944 63.144926 
+L 603.208944 82.228071 
+L 414.266256 82.228071 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #f5eaf2; stroke: #b66ba1; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 414.266256 116.577733 
+L 603.208944 116.577733 
+L 603.208944 135.660878 
+L 414.266256 135.660878 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #e3f2ef; stroke: #38a38c; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 762.318576 63.144926 
+L 775.246234 63.144926 
+L 775.246234 82.228071 
+L 762.318576 82.228071 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #b66ba1"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="788.173891" y="75.307905" transform="rotate(-0 788.173891 75.307905)">Phenylalanine derivatives (1)</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 762.318576 116.577733 
+L 775.246234 116.577733 
+L 775.246234 135.660878 
+L 762.318576 135.660878 
+z
+" clip-path="url(#pcceaaf8838)" style="fill: #38a38c"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="788.173891" y="128.740712" transform="rotate(-0 788.173891 128.740712)">Organic acids (1)</text>
+   </g>
+   <g id="text_10">
+    <g id="patch_12">
+     <path d="M 458.620959 83.070671 
+L 558.854241 83.070671 
+L 558.854241 62.302327 
+L 458.620959 62.302327 
+z
+" style="fill: #ffffff; opacity: 0.88"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(459.610959 70.130921)">Phenylalanine-related</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(474.806897 80.208952)">compounds (1)</text>
+   </g>
+   <g id="text_11">
+    <g id="patch_13">
+     <path d="M 456.429319 136.503477 
+L 561.045881 136.503477 
+L 561.045881 115.735134 
+L 456.429319 115.735134 
+z
+" style="fill: #ffffff; opacity: 0.88"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(457.419319 123.563727)">Non-lipid organic acids</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(502.363069 133.641759)">(1)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_14">
+    <path d="M 273.056458 247.692808 
+C 340.837161 247.692808 346.485553 236.745493 414.266256 236.745493 
+L 414.266256 261.072861 
+C 346.485553 261.072861 340.837161 272.020177 273.056458 272.020177 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5; opacity: 0.43"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 273.056458 272.020177 
+C 340.837161 272.020177 346.485553 282.967492 414.266256 282.967492 
+L 414.266256 295.131176 
+C 346.485553 295.131176 340.837161 284.183861 273.056458 284.183861 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5; opacity: 0.43"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 273.056458 306.078492 
+C 340.837161 306.078492 346.485553 317.025808 414.266256 317.025808 
+L 414.266256 329.189492 
+C 346.485553 329.189492 340.837161 318.242176 273.056458 318.242176 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #a9adb2; opacity: 0.43"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 603.208944 236.745493 
+C 679.581567 236.745493 685.945953 236.745493 762.318576 236.745493 
+L 762.318576 261.072861 
+C 685.945953 261.072861 679.581567 261.072861 603.208944 261.072861 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5; opacity: 0.43"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 603.208944 282.967492 
+C 679.581567 282.967492 685.945953 282.967492 762.318576 282.967492 
+L 762.318576 295.131176 
+C 685.945953 295.131176 679.581567 295.131176 603.208944 295.131176 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5; opacity: 0.43"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 603.208944 317.025808 
+C 679.581567 317.025808 685.945953 317.025808 762.318576 317.025808 
+L 762.318576 329.189492 
+C 685.945953 329.189492 679.581567 329.189492 603.208944 329.189492 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #a9adb2; opacity: 0.43"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start" x="11.52" y="206.482246" transform="rotate(-0 11.52 206.482246)">B   Decreased features</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4c5863" x="1005.9552" y="206.482246" transform="rotate(-0 1005.9552 206.482246)">4 QC-passing direct features  |  3 fully classified</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="16.492176" y="217.317656" transform="rotate(-0 16.492176 217.317656)">Pathway family</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="414.266256" y="217.317656" transform="rotate(-0 414.266256 217.317656)">Superclass (local)</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="792.151632" y="217.317656" transform="rotate(-0 792.151632 217.317656)">Class (local)</text>
+   </g>
+   <g id="patch_20">
+    <path d="M 260.1288 247.692808 
+L 273.056458 247.692808 
+L 273.056458 284.183861 
+L 260.1288 284.183861 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(16.492176 263.24078)">Phenylpropanoid-related families</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(16.492176 273.878702)">(3)</text>
+   </g>
+   <g id="patch_21">
+    <path d="M 260.1288 306.078492 
+L 273.056458 306.078492 
+L 273.056458 318.242176 
+L 260.1288 318.242176 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #a9adb2"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="16.492176" y="314.781741" transform="rotate(-0 16.492176 314.781741)">Unclassified (1)</text>
+   </g>
+   <g id="patch_22">
+    <path d="M 414.266256 236.745493 
+L 603.208944 236.745493 
+L 603.208944 261.072861 
+L 414.266256 261.072861 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #e5ecf2; stroke: #437aa5; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 414.266256 282.967492 
+L 603.208944 282.967492 
+L 603.208944 295.131176 
+L 414.266256 295.131176 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #e5ecf2; stroke: #437aa5; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 414.266256 317.025808 
+L 603.208944 317.025808 
+L 603.208944 329.189492 
+L 414.266256 329.189492 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #f3f4f4; stroke: #a9adb2; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 762.318576 236.745493 
+L 775.246234 236.745493 
+L 775.246234 261.072861 
+L 762.318576 261.072861 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(788.173891 246.211622)">Hydroxycinnamic acids and</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(788.173891 256.849544)">derivatives (2)</text>
+   </g>
+   <g id="patch_26">
+    <path d="M 762.318576 282.967492 
+L 775.246234 282.967492 
+L 775.246234 295.131176 
+L 762.318576 295.131176 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #437aa5"/>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="788.173891" y="291.670741" transform="rotate(-0 788.173891 291.670741)">Flavonols (1)</text>
+   </g>
+   <g id="patch_27">
+    <path d="M 762.318576 317.025808 
+L 775.246234 317.025808 
+L 775.246234 329.189492 
+L 762.318576 329.189492 
+z
+" clip-path="url(#pb4d2cacc0c)" style="fill: #a9adb2"/>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202b34" x="788.173891" y="325.729056" transform="rotate(-0 788.173891 325.729056)">Unclassified (1)</text>
+   </g>
+   <g id="text_22">
+    <g id="patch_28">
+     <path d="M 451.783772 259.293349 
+L 565.691428 259.293349 
+L 565.691428 238.525005 
+L 451.783772 238.525005 
+z
+" style="fill: #ffffff; opacity: 0.88"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(452.773772 246.353599)">C6–C3 phenylpropanoids</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #202b34" transform="translate(502.363069 256.43163)">(2)</text>
+   </g>
+   <g id="text_23">
+    <g id="patch_29">
+     <path d="M 475.873537 294.394491 
+L 541.601662 294.394491 
+L 541.601662 283.704178 
+L 475.873537 283.704178 
+z
+" style="fill: #ffffff; opacity: 0.88"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202b34" x="508.7376" y="291.532772" transform="rotate(-0 508.7376 291.532772)">Flavonoids (1)</text>
+   </g>
+   <g id="text_24">
+    <g id="patch_30">
+     <path d="M 472.916897 328.452806 
+L 544.558303 328.452806 
+L 544.558303 317.762494 
+L 472.916897 317.762494 
+z
+" style="fill: #ffffff; opacity: 0.88"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202b34" x="508.7376" y="325.591087" transform="rotate(-0 508.7376 325.591087)">Unclassified (1)</text>
+   </g>
+  </g>
+  <g id="text_25">
+   <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #505c66" x="11.52" y="375.505197" transform="rotate(-0 11.52 375.505197)">Local name-based hierarchy (not NPClassifier); counts are LC–MS Scan IDs, not unique compounds. Ribbon widths scale independently within each panel.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pcceaaf8838">
+   <rect x="11.52" y="35.665197" width="994.4352" height="127.47541"/>
+  </clipPath>
+  <clipPath id="pb4d2cacc0c">
+   <rect x="11.52" y="219.229787" width="994.4352" height="127.47541"/>
+  </clipPath>
+ </defs>
+</svg>

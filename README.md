@@ -248,6 +248,133 @@ The module is enabled by default; set `"venn_diagram": false` in the JSON config
 
 Layouts follow the intersection reference and the HY5 directional-analysis reference used to develop this workflow. Bundled Excel assets contain headers/layouts rather than experimental datasets.
 
+## Worked output example and interpretation
+
+The following self-contained example illustrates how to read the generated workbooks, enrichment tables and figures. **All feature identifiers, fold changes, spectral scores, names and counts in this example are synthetic demonstration records, not measured poplar data.** The classification, enrichment and figures were calculated from the illustrative records using the repository's analysis modules. Tables below show selected columns or reformatted summaries for readability, not the complete workbook.
+
+### 1. Intersection workbook: consistent changes across independent lines
+
+Suppose four prescreened line-versus-WT lists (Lines A–D) each contain 19 features. There are 26 distinct features in their union and 12 exact feature identifiers present in all four lists. The workflow retains the supplied FC, log2(FC), raw p value and transformed p value for every comparison in `intersection_12_ABCD_from_4_files_negative.xlsx`.
+
+**Example: selected intersection rows (log2 fold change only)**
+
+| Full MZmine feature identifier | Line A | Line B | Line C | Line D | Direction |
+|---|---:|---:|---:|---:|---|
+| `1/300.0001mz/5.00min` | 1.30 | 1.10 | 1.50 | 1.20 | Up |
+| `5/300.0005mz/5.00min` | −1.40 | −1.30 | −1.80 | −1.60 | Down |
+| `11/300.0011mz/5.00min` | 0.60 | 0.70 | 0.80 | −0.70 | Mixed |
+
+Each comparison occupies a five-column block aligned to exactly the same complete feature identifier. The Direction column is reported in the directional analysis workbook, not added to the intersection layout. The first feature is consistently increased; the second is consistently decreased; the third is directionally discordant and excluded from Up/Down enrichment. No additional significance or fold-change cutoff is imposed.
+
+### 2. Directional analysis workbook: Summary and annotation evidence
+
+Open the `Summary` sheet first in the directional analysis workbook (e.g. `Poplar_untarget_phenolics_negative_analysis.xlsx`). The following rearranges its key metrics into one compact table; the numbers are feature counts, not necessarily distinct metabolites.
+
+| Stage | Up | Down | Mixed | Total |
+|---|---:|---:|---:|---:|
+| Shared differential features | 4 | 6 | 2 | 12 |
+| GNPS matches before QC | 3 | 5 | 2 | 10 |
+| QC-passing GNPS matches | 3 | 4 | 1 | 8 |
+| QC-passing putative direct matches | 2 | 4 | 1 | 7 |
+| QC-passing direct matches classified by selected taxonomy | 2 | 3 | 1 | 6 |
+
+Ten of 12 common features (83.3%) have GNPS matches; two remain unmatched. Eight matches pass spectral QC, but one of these is a suspect annotation, leaving seven QC-passing putative direct matches (including one Mixed feature). Only the Up and Down direct subsets contribute to their respective directional foregrounds.
+
+**Example: selected annotation records**
+
+| Scan_ID | Direction | Compound_Name (putative) | MQScore | SharedPeaks | MZErrorPPM | High_Confidence | Annotation_Type |
+|---:|---|---|---:|---:|---:|---|---|
+| 1 | Up | N-Acetyl-L-phenylalanine | 0.91 | 8 | 2 | Yes | Direct library match (putative) |
+| 3 | Up | Suspect related to rutin | 0.85 | 7 | 2 | Yes | Suspect related annotation |
+| 5 | Down | Chlorogenic acid | 0.94 | 9 | 2 | Yes | Direct library match (putative) |
+| 9 | Down | Salicortin | 0.60 | 8 | 4 | No | Direct library match (putative) |
+| 12 | Mixed | Naringenin | 0.80 | 4 | 2 | No | Direct library match (putative) |
+
+For illustration, polarity is assumed compatible for these records. Scan 3 passes QC but is not a direct match; it is not assigned the parent compound's class. Scan 9 fails the MQScore threshold, while scan 12 fails the shared-peaks threshold. Both remain traceable in the matched records and are excluded from QC-passing subsets. `High_Confidence` is a legacy spectral-QC flag, not a confirmed compound identity.
+
+### 3. Automatic classification and coverage
+
+In this example, NPClassifier labels are absent, so the local rule taxonomy `poplar-local-name-rules-v1.0` is selected consistently for foreground and background. The workbook preserves the original NPClassifier fields and adds the following evidence fields.
+
+| Compound_Name | Analysis_Class | Analysis_Pathway | Classification_Basis (excerpt) | Classification_Confidence |
+|---|---|---|---|---|
+| N-Acetyl-L-phenylalanine | Phenylalanine derivatives | Aromatic amino acid families | PHE: phenylalanine | Rule-supported (conditional on putative identity) |
+| Chlorogenic acid | Hydroxycinnamic acids and derivatives | Phenylpropanoid-related families | HCA: chlorogenic acid | Rule-supported (conditional on putative identity) |
+| Rutin | Flavonols | Flavonoid families | FOL: rutin | Rule-supported (conditional on putative identity) |
+| Unknown library entry X | Unclassified | Unclassified | No supported name rule | Unclassified |
+| Suspect related to rutin | Unclassified | Unclassified | Non-direct annotation; parent not classified | Unclassified |
+
+All rows above use `Classification_Source = poplar-local-name-rules-v1.0`. Rule-supported classification is conditional on the reported name; it is not an independently confirmed structure or an NPClassifier prediction.
+
+**Example: `Classification_Coverage` (class-level QCCommon tests)**
+
+| Direction | Foreground_all | Foreground_classified | Background_all | Background_classified | Status |
+|---|---:|---:|---:|---:|---|
+| Up | 2 | 2 | 7 | 6 | Calculated |
+| Down | 4 | 3 | 7 | 6 | Calculated |
+
+For Down, three of four QC-passing direct matches are classified (75%). One unresolved direct match is excluded from the enrichment denominator but retained in the Sankey diagram. The QCCommon background includes all seven QC-passing direct common features, including Mixed, six of which are classified (85.7%).
+
+### 4. Enrichment results: how to read the statistical columns
+
+The following is an illustrative excerpt of `Down_Class_QCCommon`, calculated by the same one-sided Fisher exact test and BH correction used by the workflow. For readability, odds ratio, minus-log10(FDR) and taxonomy columns are omitted here.
+
+| Category | Foreground_hits | Foreground_total | Background_hits | Background_total | Fold_enrichment | P_value | FDR_BH |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hydroxycinnamic acids and derivatives | 2 | 3 | 2 | 6 | 2.00 | 0.20 | 0.80 |
+| Flavonols | 1 | 3 | 2 | 6 | 1.00 | 0.80 | 1.00 |
+| Organic acids | 0 | 3 | 1 | 6 | 0.00 | 1.00 | 1.00 |
+| Phenylalanine derivatives | 0 | 3 | 1 | 6 | 0.00 | 1.00 | 1.00 |
+
+- `Foreground_hits / Foreground_total`: proportion of classified Down features in the category.
+- `Background_hits / Background_total`: corresponding proportion among classified background features.
+- `Fold_enrichment`: ratio of those proportions. Here (2/3)/(2/6) = 2.00; this is **not** a metabolite abundance fold change.
+- `Odds_ratio`: odds ratio of the Fisher contingency table; may be infinite if a comparison cell is zero.
+- `P_value` and `FDR_BH`: unadjusted and BH-adjusted significance, respectively. Zero-hit background categories are retained in the multiple-testing correction.
+- `MinusLog10FDR`: transformed adjusted significance, useful for making a downstream enrichment plot.
+
+Despite a twofold category over-representation, FDR = 0.80; no category is significant at an illustrative FDR < 0.05 threshold. Do not infer pathway activation or suppression solely from this result. A header-only enrichment sheet instead indicates that no eligible classified foreground/background was available; inspect `Classification_Coverage` for "Not calculable," rather than interpreting it as no significant enrichment.
+
+### 5. Sankey / alluvial output: separate increased and decreased classifications
+
+![Generated synthetic combined Up and Down classification flow](assets/examples/synthetic-classification-up-down.svg)
+
+*Figure. Example of the combined classification-flow output from the plotting module. Panel A contains two eligible increased features, both classified. Panel B contains four eligible decreased features: two hydroxycinnamic-acid-related features, one flavonol and one unclassified feature. Here the hierarchy is the local name-based hierarchy, not NPClassifier. Counts are conserved within each panel.*
+
+The grey unresolved ribbon makes the missing classification visible. Compare printed counts between panels: each direction uses an independent width scale. See `Flow_Features` for individual Scan IDs and `Flow_Counts` for the exact path counts.
+
+### 6. Venn output: line-specific and shared differential features
+
+![Generated synthetic four-line Venn diagram for all differential features](assets/examples/synthetic-venn-all.svg)
+
+*Figure. Example of the All feature-overlap output. Of 26 features in the union, 12 occur in all four lines; each of the other 14 exclusive regions contains one feature. Each line contains 19 features. Counts are calculated from complete input volcano lists before GNPS matching.*
+
+| Scope | Line A total | Line B total | Line C total | Line D total | All-line intersection |
+|---|---:|---:|---:|---:|---:|
+| All | 19 | 19 | 19 | 19 | 12 |
+| Up | 12 | 8 | 9 | 8 | 4 |
+| Down | 7 | 11 | 10 | 11 | 6 |
+
+The 12 all-line features comprise 4 consistently Up, 6 consistently Down and 2 Mixed; the latter can belong to different direction-specific intersections. The outer exclusive region of each line in the All panel contains one line-specific feature. Other regions encode exact pairwise or three-line exclusive membership, not inclusive pairwise totals. Diagrams are schematic, not area-proportional.
+
+View the corresponding [Up diagram](assets/examples/synthetic-venn-up.svg) and [Down diagram](assets/examples/synthetic-venn-down.svg). Use `Venn_Membership`, `Venn_Region_Counts` and `Venn_Line_Summary` (or their TSV equivalents) to recover the exact IDs and counts rather than estimating from region areas. UpSet is automatically selected for five or more lines.
+
+### 7. Which output should I inspect?
+
+| Output or worksheet group | Use it to answer |
+|---|---|
+| Intersection workbook | Which exact features are differential in every line, and what are their individual FC and p values? |
+| `Summary`, `Up_All_N`, `Down_All_N`, `Mixed_All_N` | How many common features change consistently or discordantly? |
+| `GNPS_Matched_N`, `Unmatched`, `GNPS_Raw_Matched` | Which Scan IDs have existing annotations, and which are missing? |
+| `Up_HC`, `Down_HC`, `Up_Direct`, `Down_Direct` | Which spectral matches pass QC, and which are eligible putative direct matches? |
+| `Classification_Coverage` and classification evidence columns | How reliable and complete is the selected taxonomy, and are the enrichment tests calculable? |
+| `Up/Down_Pathway_*`, `Up/Down_Class_*` | Which categories are over-represented under each documented background? |
+| `Flow_Features`, `Flow_Counts`, classification-flow PNG/SVG | How do eligible features distribute across the selected hierarchy? |
+| Venn/UpSet PNG/SVG and membership, region and summary TSVs/sheets | Which features are unique to a line or shared by a specific combination, with or without GNPS annotations? |
+| `analysis_provenance.json` | Which exact inputs, checksums, thresholds, taxonomy and settings produced the results? |
+
+`N` in a worksheet name indicates the corresponding feature count, not a fixed sheet suffix. The PNG and editable SVG figures are generated from the analysis tables; the example figures above are demonstrations, not publication results. Obtain the [v1.0.1 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.0.1) for a fixed version of the analysis code.
+
 ## Validation
 
 Run the bundled checks:
