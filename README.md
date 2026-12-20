@@ -34,7 +34,7 @@ The repository does not execute upstream LC–MS/MS acquisition, MZmine, GNPS2 o
 7. Perform separate chemical-class and broad pathway-family enrichment analyses for Up and Down features.
 8. Generate separate and combined three-level classification flow diagrams (Sankey/alluvial plots).
 9. Compare all prescreened volcano lists using line-wise Venn diagrams (or UpSet for five or more lines), independently of the GNPS intersection.
-10. Export the analysis workbook, figures and input checksums.
+10. Export the analysis workbook, figures and input checksums, including all-run GNPS annotations with per-comparison fold changes and conventional-name columns.
 
 **This workflow extracts existing GNPS annotations. It does not run spectral-library searches, SIRIUS, or de novo structure identification.**
 
@@ -65,6 +65,8 @@ Optional fields include `SpecMZ`, `SpectrumID`, `Adduct`, and NPClassifier super
 Use files from the **same processing run and ionization mode**. MZmine reprocessing may change feature IDs. Multiple GNPS rows per Scan ID trigger a review rather than silent hit selection.
 
 ## Use in ChatGPT
+
+**Version note:** The all-GNPS fold-change and conventional-name additions are available in the current `main` source and updated installed skill; the fixed v1.0.1 release package predates them.
 
 Download the complete skill from the [v1.0.1 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.0.1), install and enable it in a ChatGPT workspace that supports Skills, and upload the prescreened volcano lists and the corresponding GNPS results from the same LC–MS processing run and ionization mode.
 
@@ -102,7 +104,7 @@ in negative-ion mode.
    and All, Up and Down Venn/UpSet feature-overlap diagrams.
 7. Export both Excel workbooks, PNG and editable SVG figures,
    feature-overlap TSV tables, and analysis_provenance.json.
-8. Summarize feature counts, annotation QC, classification coverage,
+8. Include GNPS_All_FoldChanges with every GNPS record and each comparison's\n   original FC, log2FC, P value and membership. Add Conventional_Name\n   immediately after Compound_Name, preserving tentative qualifiers and blanks.\n9. Summarize feature counts, annotation QC, classification coverage,
    enrichment results, and interpretation limitations.
 
 Preserve the input significance filtering; do not impose additional
@@ -289,7 +291,44 @@ The module compares the exact complete first-column MZmine feature identifiers f
 
 An Up-exclusive feature can be Down in another line; a zero belongs only to All. These counts represent LC–MS features, not necessarily distinct metabolites. Absence from a prescreened list does not imply biological absence.
 
-### Outputs
+### Full GNPS annotation and fold-change export
+
+The analysis workbook now includes `GNPS_All_FoldChanges`, containing every row from the supplied GNPS result table before QC or all-line intersection filtering. This preserves annotations that occur in only one volcano list or in none of the prescreened lists.
+
+| Output field | Meaning |
+| --- | --- |
+| `Compound_Name` | Original reported GNPS annotation, preserved verbatim |
+| `Conventional_Name` | Readable reported name or supplied synonym, directly after `Compound_Name` |
+| `<comparison>_Feature` | Exact original feature identifier in that comparison |
+| `<comparison>_FC` / `<comparison>_log2(FC)` | Original comparison fold change / signed log2 fold change |
+| `<comparison>_raw.pval` / `<comparison>_-log10(p)` | Original statistical values from the uploaded volcano table |
+| `<comparison>_In_volcano` | Whether the feature occurs in that prescreened comparison list |
+| `Volcano_membership` / `In_all_volcano_lists` | Comparison membership and all-list presence |
+| `<comparison>_Precursor_difference_Da` | Feature m/z minus GNPS query precursor m/z |
+
+Missing comparison values remain blank. Absence from a prescreened volcano list does **not** mean FC=1, no biological change, or absence from LC–MS data. Comparison fold changes are not individual replicate abundances. Supply a full quantified feature table separately if values outside the volcano lists are needed.
+
+`Conventional_Name` is presentation-only offline cleanup: database prefixes, adducts and collision-energy metadata are removed; supplied readable synonyms may be selected. Suspect/conjugate/analogue qualifiers and mass shifts are retained. Unsupported systematic structural names and catalogue-only identifiers remain blank. This does not identify unknown structures, confirm library matches, or change spectral QC, chemical classification or enrichment statistics.
+
+The full-GNPS export also checks duplicate Scan IDs, cross-list identifier consistency and precursor agreement outside the common intersection. Tests include exported numerical values, missing values, membership, qualifier retention and name-column placement. Run `python scripts/verify.py` for the full regression suite or `python scripts/verify_annotation_export.py` for the new export checks.
+
+### Example: reading all-run annotations
+
+The following rows are **synthetic examples**, not experimental results. Column names are abbreviated for display; the workbook uses full comparison labels and retains all GNPS metadata and QC evidence.
+
+| Compound_Name | Conventional_Name | Line A FC | Line A log2FC | Line B FC | Line B log2FC | Membership |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Spectral Match to Chlorogenic acid from NIST14 M-H | Chlorogenic acid | 2.0 | 1.0 | 4.0 | 2.0 | Line A; Line B |
+| Suspect related to Sucrose (predicted molecular formula SIRIUS: unknown) with delta m/z 14.016 [M-H]- | Suspect related to Sucrose (delta m/z 14.016 Da) | 0.5 | -1.0 | — | — | Line A |
+| NCGC00381184-01 [M-H]- | — | — | — | — | — | None |
+
+The first row illustrates metadata removal without changing the reported identity. The second preserves the suspect relationship and mass shift; it must not be reported as sucrose itself. The third has only a catalogue identifier, so its conventional name remains blank. Dashes in this illustration correspond to empty Excel cells, not zero or an assumed fold change.
+
+This sheet is broader than `GNPS_Matched_N`: the latter contains only GNPS matches among the all-line common features; `GNPS_All_FoldChanges` includes the entire supplied GNPS result table, even records without a listed comparison value or passing QC. Neither sheet represents all measured features unless the upstream input provides that universe.
+
+These additions are available on the current `main` branch and in the updated installed ChatGPT skill. The previously published **v1.0.1 release package remains unchanged** and does not contain these later additions.
+
+## Outputs
 
 - `Feature_overlap_All`, `Feature_overlap_Up`, and `Feature_overlap_Down` as 300-dpi PNG and editable SVG.
 - `Feature_overlap_membership.tsv`: every union feature, each line's signed log2 fold change, and its exclusive region in each scope.
@@ -426,7 +465,7 @@ View the corresponding [Up diagram](assets/examples/synthetic-venn-up.svg) and [
 |---|---|
 | Intersection workbook | Which exact features are differential in every line, and what are their individual FC and p values? |
 | `Summary`, `Up_All_N`, `Down_All_N`, `Mixed_All_N` | How many common features change consistently or discordantly? |
-| `GNPS_Matched_N`, `Unmatched`, `GNPS_Raw_Matched` | Which Scan IDs have existing annotations, and which are missing? |
+| `GNPS_All_FoldChanges` and `Conventional_Name` | Which GNPS records exist across the full uploaded run, which comparisons contain them, and what readable reported names and original fold changes are available? |\n| `GNPS_Matched_N`, `Unmatched`, `GNPS_Raw_Matched` | Which Scan IDs have existing annotations, and which are missing? |
 | `Up_HC`, `Down_HC`, `Up_Direct`, `Down_Direct` | Which spectral matches pass QC, and which are eligible putative direct matches? |
 | `Classification_Coverage` and classification evidence columns | How reliable and complete is the selected taxonomy, and are the enrichment tests calculable? |
 | `Up/Down_Pathway_*`, `Up/Down_Class_*` | Which categories are over-represented under each documented background? |
@@ -452,7 +491,7 @@ The analysis script reloads the exported intersection and checks every key and n
 |---|---|
 | [SKILL.md](SKILL.md) | Instructions for the assistant |
 | [scripts/analyze.py](scripts/analyze.py) | Analysis workflow |
-| [scripts/classify.py](scripts/classify.py) | Versioned offline chemical classification |
+| [scripts/annotation_export.py](scripts/annotation_export.py) | Full-run GNPS comparison export and conservative readable-name cleanup |\n| [scripts/verify_annotation_export.py](scripts/verify_annotation_export.py) | Checks for full-run annotations, missing values, membership and name qualifiers |\n| [scripts/classify.py](scripts/classify.py) | Versioned offline chemical classification |
 | [scripts/plot_classification_flow.py](scripts/plot_classification_flow.py) | Three-level directional Sankey/alluvial diagrams |
 | [scripts/plot_feature_overlap.py](scripts/plot_feature_overlap.py) | Exact line-wise Venn/UpSet overlap and membership exports |
 | [scripts/verify.py](scripts/verify.py) | Isolated verification cases |
@@ -466,25 +505,3 @@ The analysis script reloads the exported intersection and checks every key and n
 ## Reporting guidance
 
 Describe unconfirmed signals as **features** or **putatively annotated features**. Do not treat a conjugate or suspect match as its named parent compound. Distinguish all GNPS matches from QC-passing and direct matches, state the enrichment background and FDR correction, and verify key structures with authentic standards before making definitive biological claims.
-
-
-## Full GNPS annotation and fold-change export
-
-The analysis workbook now includes `GNPS_All_FoldChanges`, containing every row from the supplied GNPS result table before QC or all-line intersection filtering. This preserves annotations that occur in only one volcano list or in none of the prescreened lists.
-
-| Output field | Meaning |
-| --- | --- |
-| `Compound_Name` | Original reported GNPS annotation, preserved verbatim |
-| `Conventional_Name` | Readable reported name or supplied synonym, directly after `Compound_Name` |
-| `<comparison>_Feature` | Exact original feature identifier in that comparison |
-| `<comparison>_FC` / `<comparison>_log2(FC)` | Original comparison fold change / signed log2 fold change |
-| `<comparison>_raw.pval` / `<comparison>_-log10(p)` | Original statistical values from the uploaded volcano table |
-| `<comparison>_In_volcano` | Whether the feature occurs in that prescreened comparison list |
-| `Volcano_membership` / `In_all_volcano_lists` | Comparison membership and all-list presence |
-| `<comparison>_Precursor_difference_Da` | Feature m/z minus GNPS query precursor m/z |
-
-Missing comparison values remain blank. Absence from a prescreened volcano list does **not** mean FC=1, no biological change, or absence from LC–MS data. Comparison fold changes are not individual replicate abundances. Supply a full quantified feature table separately if values outside the volcano lists are needed.
-
-`Conventional_Name` is presentation-only offline cleanup: database prefixes, adducts and collision-energy metadata are removed; supplied readable synonyms may be selected. Suspect/conjugate/analogue qualifiers and mass shifts are retained. Unsupported systematic structural names and catalogue-only identifiers remain blank. This does not identify unknown structures, confirm library matches, or change spectral QC, chemical classification or enrichment statistics.
-
-The full-GNPS export also checks duplicate Scan IDs, cross-list identifier consistency and precursor agreement outside the common intersection. Tests include exported numerical values, missing values, membership, qualifier retention and name-column placement. Run `python scripts/verify.py` for the full regression suite or `python scripts/verify_annotation_export.py` for the new export checks.
