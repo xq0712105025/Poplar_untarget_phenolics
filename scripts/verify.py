@@ -107,6 +107,8 @@ def verify_overlap():
     print("Feature overlap tests passed (2–5 lines, zero/discordant/unique/shared, empty, all outputs, overwrite guard).")
 
 if __name__=='__main__':
+    from verify_annotation_export import main as verify_annotation_export
+    verify_annotation_export()
     verify_overlap()
     verify_flow()
     verify_fallback()

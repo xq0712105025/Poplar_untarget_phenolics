@@ -38,3 +38,7 @@ Reopen both XLSX files. Compare each intersection key and every numerical cell t
 
 ## Classification flow
 Generate direction-specific three-level count-based alluvial diagrams by default with QC-passing direct Up/Down feature records. See [classification flow](classification-flow.md) for exact hierarchy, ambiguity handling, and output checks. This does not change enrichment categories or statistics.
+
+## All-run annotation export
+
+Export GNPS_All_FoldChanges before QC and intersection filtering, retaining the uploaded GNPS row order and metadata. Join each list by validated integer Scan ID only after full-key intersection has been computed independently. Reject duplicate Scan IDs, cross-list full-key conflicts and precursor mismatches, including features outside the intersection. Include original FC (do not reconstruct from rounded log2FC), log2(FC), raw P, -log10(P), original feature and membership per comparison. Missing comparisons remain blank. Add presentation-only Conventional_Name directly after Compound_Name in all annotation sheets; preserve tentative qualifiers, raw annotations and unsupported-name blanks. Verify every numeric cell and ID on Excel reload.

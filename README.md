@@ -466,3 +466,25 @@ The analysis script reloads the exported intersection and checks every key and n
 ## Reporting guidance
 
 Describe unconfirmed signals as **features** or **putatively annotated features**. Do not treat a conjugate or suspect match as its named parent compound. Distinguish all GNPS matches from QC-passing and direct matches, state the enrichment background and FDR correction, and verify key structures with authentic standards before making definitive biological claims.
+
+
+## Full GNPS annotation and fold-change export
+
+The analysis workbook now includes `GNPS_All_FoldChanges`, containing every row from the supplied GNPS result table before QC or all-line intersection filtering. This preserves annotations that occur in only one volcano list or in none of the prescreened lists.
+
+| Output field | Meaning |
+| --- | --- |
+| `Compound_Name` | Original reported GNPS annotation, preserved verbatim |
+| `Conventional_Name` | Readable reported name or supplied synonym, directly after `Compound_Name` |
+| `<comparison>_Feature` | Exact original feature identifier in that comparison |
+| `<comparison>_FC` / `<comparison>_log2(FC)` | Original comparison fold change / signed log2 fold change |
+| `<comparison>_raw.pval` / `<comparison>_-log10(p)` | Original statistical values from the uploaded volcano table |
+| `<comparison>_In_volcano` | Whether the feature occurs in that prescreened comparison list |
+| `Volcano_membership` / `In_all_volcano_lists` | Comparison membership and all-list presence |
+| `<comparison>_Precursor_difference_Da` | Feature m/z minus GNPS query precursor m/z |
+
+Missing comparison values remain blank. Absence from a prescreened volcano list does **not** mean FC=1, no biological change, or absence from LC–MS data. Comparison fold changes are not individual replicate abundances. Supply a full quantified feature table separately if values outside the volcano lists are needed.
+
+`Conventional_Name` is presentation-only offline cleanup: database prefixes, adducts and collision-energy metadata are removed; supplied readable synonyms may be selected. Suspect/conjugate/analogue qualifiers and mass shifts are retained. Unsupported systematic structural names and catalogue-only identifiers remain blank. This does not identify unknown structures, confirm library matches, or change spectral QC, chemical classification or enrichment statistics.
+
+The full-GNPS export also checks duplicate Scan IDs, cross-list identifier consistency and precursor agreement outside the common intersection. Tests include exported numerical values, missing values, membership, qualifier retention and name-column placement. Run `python scripts/verify.py` for the full regression suite or `python scripts/verify_annotation_export.py` for the new export checks.

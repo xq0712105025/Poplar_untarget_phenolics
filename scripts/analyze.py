@@ -10,6 +10,7 @@ from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 from classify import classify_run, FIELDS, UNKNOWN, valid_np, VERSION
+from annotation_export import all_gnps_fold_changes, with_conventional_names, NAME_VERSION
 
 EC = ['Category','Foreground_hits','Foreground_total','Background_hits','Background_total','Fold_enrichment','Odds_ratio','P_value','FDR_BH','MinusLog10FDR']
 
@@ -156,6 +157,7 @@ def run(cfg):
         if c not in g:g[c]=np.nan
     g,taxonomy=classify_run(g)
     g['Library_USI']=g.SpectrumID.map(lambda x:'mzspec:GNPS:GNPS-LIBRARY:'+str(x) if pd.notna(x) else '')
+    all_gnps = all_gnps_fold_changes(g, frames, labels, scan_id, cfg.get('precursor_review_da',.02))
     ac=['Compound_Name','Annotation_Type','High_Confidence','QC_Failure_Reason','Polarity_Status','MQScore','SharedPeaks','MZErrorPPM','Adduct','IonMode','Formula','InChIKey','NP_Superclass','NP_Class','NP_Pathway','Library_USI','SpecMZ']+FIELDS
     d=b.merge(g[['Scan_ID']+ac],on='Scan_ID',how='left',validate='one_to_one',indicator=True)
     d['GNPS_Matched']=np.where(d['_merge'].eq('both'),'Yes','No');d=d.drop(columns='_merge')
@@ -172,9 +174,12 @@ def run(cfg):
     notes.append(('Taxonomy used',taxonomy))
     notes.append(('Classification evidence','See Analysis_Class, Analysis_Pathway, Classification_Source, Classification_Basis and Classification_Confidence. Local rules are conditional on putative library names; no identity confirmation or structure prediction. Non-direct annotations are not classified.'))
     notes.append(('Classification flow','Optional three-level count-based Sankey: QC-passing direct Up/Down features; one path per Scan ID, missing/ambiguous hierarchies retained explicitly; no Cartesian pairing or abundance weighting. Local hierarchies are not NPClassifier.'))
+    notes.append(('All GNPS fold changes','GNPS_All_FoldChanges retains every GNPS row before QC and outside the common intersection. Per comparison: original Feature, FC, log2(FC), raw.pval, -log10(p), membership and precursor difference. Blank means absent from a prescreened list, not FC=1, no change or biological absence. These are contrast values, not replicate abundances.'))
+    notes.append(('Conventional names','Conventional_Name immediately follows Compound_Name in annotation sheets. Presentation-only cleanup of reported names and supplied synonyms; retain suspect/conjugate/analogue qualifiers and mass shifts. Leave unsupported structural/catalogue names blank; never change raw names, QC or classification. Rule version: '+NAME_VERSION))
     notes.append(('Parameters',json.dumps(cfg,ensure_ascii=False)))
     notes.append(('Feature overlap','All uses every prescreened feature in each volcano table; Up/Down use signed log2FC per line. Regions are exclusive; counts reflect full feature identifiers, not structures or metabolite abundance. Venn areas are schematic; 5+ lines use UpSet. Line_ID maps membership columns/region codes to comparison labels.'))
     sheets={'README':pd.DataFrame(notes,columns=['Item','Description'])}
+    sheets['GNPS_All_FoldChanges']=all_gnps
     sheets.update(overlap_sheets)
     summary=[('All common features',n),('GNPS file unique scans',len(g)),('GNPS matched',len(matched)),('Unmatched',n-len(matched))]
     for dr in ['Up','Down','Mixed']:
@@ -207,11 +212,12 @@ def run(cfg):
         sheets['Flow_Counts']=counts
         report['classification_flow_files']=render_flows(flow,taxonomy,out,prefix=ap.stem+'_flow')
         report['classification_flow_status']=[{'Direction':dr,'Total':int((flow.Direction==dr).sum()),'Fully_classified':int(((flow.Direction==dr)&(flow.Hierarchy_status=='Classified')).sum())} for dr in ['Up','Down']]
+    sheets={sn:with_conventional_names(frame) for sn,frame in sheets.items()}
     workbook(ap,sheets)
     for sn,frame in sheets.items():assert len(pd.read_excel(ap,sheet_name=sn))==len(frame)
     assert len(matched)==len(set(b.Scan_ID)&set(g.Scan_ID))
     report.update(analysis_file=str(ap),matched=len(matched),matches_by_direction=matched.Direction.value_counts().to_dict(),qc_by_direction=hc.Direction.value_counts().to_dict(),direct_by_direction=direct.Direction.value_counts().to_dict())
-    report.update(taxonomy=taxonomy, classification_rule_version=VERSION, classification_coverage=coverage)
+    report.update(all_gnps_rows=len(all_gnps), conventional_name_version=NAME_VERSION, taxonomy=taxonomy, classification_rule_version=VERSION, classification_coverage=coverage)
     provenance={'inputs':[{ 'file':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths+[gp]],'report':report,'configuration':cfg}
     (out/'analysis_provenance.json').write_text(json.dumps(provenance,indent=2,ensure_ascii=False))
     print(json.dumps(report,ensure_ascii=False));return report
