@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1000" viewBox="0 0 960 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Integrated untargeted metabolomics workflow</title>
+<desc id="desc">LC-MS/MS data are processed in MZmine and exported to MetaboAnalyst and GNPS2. Poplar_untarget_phenolics reconciles volcano features and annotations, produces Venn and Sankey diagrams, and exports auditable evidence for candidate validation.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4.5 L0 9 Z" fill="#607584"/></marker></defs>
+<rect width="960" height="1000" fill="#ffffff" rx="10"/>
+<rect x="30" y="32" width="280" height="82" rx="10" fill="#EAF2F7" stroke="#6185A0" stroke-width="1.7"/>
+<text x="170.0" y="69.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#183749" text-anchor="middle">Experimental design</text>
+<text x="170.0" y="91.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#183749" text-anchor="middle">Sampling and biological replicates</text>
+<rect x="340" y="32" width="280" height="82" rx="10" fill="#EAF2F7" stroke="#6185A0" stroke-width="1.7"/>
+<text x="480.0" y="69.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#183749" text-anchor="middle">Sample preparation</text>
+<text x="480.0" y="91.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#183749" text-anchor="middle">Extraction and quality control</text>
+<rect x="650" y="32" width="280" height="82" rx="10" fill="#EAF2F7" stroke="#6185A0" stroke-width="1.7"/>
+<text x="790.0" y="69.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#183749" text-anchor="middle">LC–MS/MS</text>
+<text x="790.0" y="91.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#183749" text-anchor="middle">Data acquisition</text>
+<path d="M310 73 H338" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M620 73 H648" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="265" y="155" width="430" height="72" rx="10" fill="#EAF2F7" stroke="#6185A0" stroke-width="1.7"/>
+<text x="480.0" y="187.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#183749" text-anchor="middle">MZmine</text>
+<text x="480.0" y="209.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#183749" text-anchor="middle">Feature detection, alignment and export</text>
+<path d="M790 114 V136 H480 V153" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="30" y="269" width="420" height="86" rx="10" fill="#FCF5E5" stroke="#AD8845" stroke-width="1.7"/>
+<text x="240.0" y="308.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#523E1C" text-anchor="middle">MetaboAnalyst</text>
+<text x="240.0" y="330.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#523E1C" text-anchor="middle">Normalization, PCA and volcano analysis</text>
+<rect x="510" y="269" width="420" height="86" rx="10" fill="#FCF5E5" stroke="#AD8845" stroke-width="1.7"/>
+<text x="720.0" y="308.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#523E1C" text-anchor="middle">GNPS2</text>
+<text x="720.0" y="330.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#523E1C" text-anchor="middle">Molecular networking and library matching</text>
+<path d="M480 227 V247 H240 V267" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M480 227 V247 H720 V267" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="30" y="389" width="420" height="66" rx="10" fill="#FCF5E5" stroke="#AD8845" stroke-width="1.7"/>
+<text x="240.0" y="418.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#523E1C" text-anchor="middle">Prescreened volcano tables</text>
+<text x="240.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#523E1C" text-anchor="middle">One per line-versus-WT comparison</text>
+<rect x="510" y="389" width="420" height="66" rx="10" fill="#FCF5E5" stroke="#AD8845" stroke-width="1.7"/>
+<text x="720.0" y="418.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#523E1C" text-anchor="middle">merged_results_with_gnps.tsv</text>
+<text x="720.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#523E1C" text-anchor="middle">GNPS annotations and spectral evidence</text>
+<path d="M240 355 V387" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M720 355 V387" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="20" y="482" width="920" height="329" rx="14" fill="#F5FBF7" stroke="#6A9C84" stroke-width="1.8"/>
+<text x="480" y="510" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#174B39" text-anchor="middle">Poplar_untarget_phenolics</text>
+<rect x="44" y="533" width="412" height="70" rx="10" fill="#E5F3EB" stroke="#409071" stroke-width="1.7"/>
+<text x="250.0" y="564.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#174B39" text-anchor="middle">Exact feature-string intersection</text>
+<text x="250.0" y="586.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#174B39" text-anchor="middle">Up / Down / Mixed</text>
+<rect x="504" y="533" width="412" height="70" rx="10" fill="#E5F3EB" stroke="#409071" stroke-width="1.7"/>
+<text x="710.0" y="564.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#174B39" text-anchor="middle">GNPS matching and spectral QC</text>
+<text x="710.0" y="586.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#174B39" text-anchor="middle">Scan ID and annotation evidence</text>
+<path d="M240 455 V477 H250 V531" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M720 455 V477 H710 V531" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M456 568 H502" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="44" y="638" width="412" height="70" rx="10" fill="#E5F3EB" stroke="#409071" stroke-width="1.7"/>
+<text x="250.0" y="669.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#174B39" text-anchor="middle">Venn / UpSet diagrams</text>
+<text x="250.0" y="691.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#174B39" text-anchor="middle">All, Up and Down feature overlap</text>
+<rect x="504" y="638" width="412" height="70" rx="10" fill="#E5F3EB" stroke="#409071" stroke-width="1.7"/>
+<text x="710.0" y="669.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#174B39" text-anchor="middle">Chemical classification</text>
+<text x="710.0" y="691.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#174B39" text-anchor="middle">Exploratory category enrichment</text>
+<path d="M250 603 V636" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M710 603 V636" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="504" y="734" width="412" height="58" rx="10" fill="#E5F3EB" stroke="#409071" stroke-width="1.7"/>
+<text x="710.0" y="759.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#174B39" text-anchor="middle">Sankey / alluvial diagrams</text>
+<text x="710.0" y="781.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#174B39" text-anchor="middle">Pathway → Superclass → Class</text>
+<path d="M710 708 V732" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="177" y="850" width="606" height="58" rx="10" fill="#F1EAF7" stroke="#8C70A5" stroke-width="1.7"/>
+<text x="480.0" y="875.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#423353" text-anchor="middle">Auditable outputs</text>
+<text x="480.0" y="897.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#423353" text-anchor="middle">Excel, TSV, figures and input provenance</text>
+<path d="M250 708 V831 H480 V848" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M710 792 V831 H480 V848" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="177" y="935" width="606" height="49" rx="10" fill="#F1EAF7" stroke="#8C70A5" stroke-width="1.7"/>
+<text x="480.0" y="966.5" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#423353" text-anchor="middle">Candidate prioritization and targeted validation</text>
+<path d="M480 908 V933" fill="none" stroke="#607584" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+</svg>
