@@ -4,7 +4,56 @@ A reproducible workflow for intersecting untargeted LC–MS volcano lists, extra
 
 Designed for poplar phenolic profiling in **positive- or negative-ion mode**, typically using three or four independent lines compared with WT. The script accepts two or more comparisons.
 
-## Workflow
+## Integrated untargeted metabolomics workflow
+
+This overview places the repository in a general untargeted LC–MS/MS analysis pipeline. The upstream tools generate compatible statistical feature lists and spectral annotations; **Poplar_untarget_phenolics** integrates these outputs across independent line-versus-control comparisons.
+
+```mermaid
+flowchart TD
+    A["Experimental design and sample collection"] --> B["Sample extraction and analytical quality control"]
+    B --> C["LC–MS/MS data acquisition"]
+    C --> D["MZmine<br/>Feature detection, alignment and export"]
+    D --> E["MetaboAnalyst<br/>Normalization, PCA and volcano analysis"]
+    D --> F["GNPS2<br/>Feature-based molecular networking and library matching"]
+    E --> G["Prescreened volcano tables<br/>One per line-versus-WT comparison"]
+    F --> H["merged_results_with_gnps.tsv"]
+    G --> I
+    H --> J
+    subgraph P["Poplar_untarget_phenolics — downstream integration"]
+        I["Exact feature-string intersection<br/>Up / Down / Mixed"] --> J["GNPS Scan ID matching and spectral QC"]
+        I --> L["Venn / UpSet<br/>All, Up and Down feature overlap"]
+        J --> K["Chemical classification and exploratory enrichment"]
+        K --> M["Sankey / alluvial<br/>Pathway → Superclass → Class"]
+    end
+    I --> N["Auditable Excel, TSV, figures and input provenance"]
+    L --> N
+    K --> N
+    M --> N
+    N --> O["Candidate prioritization and targeted validation"]
+    classDef upstream fill:#E8F1F7,stroke:#527A94,color:#142F42,stroke-width:1.4px;
+    classDef branch fill:#F6F0DF,stroke:#A78B42,color:#473914,stroke-width:1.4px;
+    classDef module fill:#E1F3E9,stroke:#368565,color:#124A38,stroke-width:1.7px;
+    classDef outcome fill:#F1E9F6,stroke:#82639B,color:#352348,stroke-width:1.4px;
+    class A,B,C,D upstream;
+    class E,F,G,H branch;
+    class I,J,K,L,M module;
+    class N,O outcome;
+```
+
+*Figure. General untargeted metabolomics workflow showing the upstream analytical tools and the downstream integration module implemented in this repository.*
+
+| Stage | Purpose | Output |
+|---|---|---|
+| Sample preparation and LC–MS/MS | Generate quality-controlled mass spectrometry data from comparable biological samples. | Raw LC–MS/MS data |
+| MZmine | Process and align LC–MS features, retaining stable feature identifiers and associated spectra. | Quantitative feature table and MS/MS spectra |
+| MetaboAnalyst | Perform statistical screening for each independent line versus WT. | Prescreened volcano lists |
+| GNPS2 | Perform molecular networking and spectral-library matching. | GNPS annotation results |
+| Poplar_untarget_phenolics | Reconcile full feature identifiers and GNPS Scan IDs; assign directions, compare feature sets, filter spectral matches, classify and perform exploratory enrichment. | Auditable workbooks, Venn/UpSet and Sankey/alluvial diagrams |
+| Interpretation | Prioritize candidates and validate key putative annotations with authentic standards. | Feature-level evidence for follow-up |
+
+The repository does not execute upstream LC–MS/MS acquisition, MZmine, GNPS2 or MetaboAnalyst. Supply prescreened volcano lists from the same feature-processing run and polarity. GNPS results are optional for intersection and feature-overlap analysis but required for annotation-dependent outputs. See the detailed repository workflow and input requirements below.
+
+## Repository analysis workflow
 
 1. Intersect the **complete first-column feature strings** across the supplied volcano lists.
 2. Export an intersection workbook with aligned five-column blocks for each comparison.
