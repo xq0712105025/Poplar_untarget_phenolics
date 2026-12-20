@@ -66,9 +66,9 @@ Use files from the **same processing run and ionization mode**. MZmine reprocess
 
 ## Use in ChatGPT
 
-**Version note:** The all-GNPS fold-change and conventional-name additions are available in the current `main` source and updated installed skill; the fixed v1.0.1 release package predates them.
+**Version note:** v1.1.0 includes the all-GNPS fold-change export and conventional-name additions. Earlier v1.0.1 and v1.0.0 packages remain available as fixed historical versions.
 
-Download the complete skill from the [v1.0.1 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.0.1), install and enable it in a ChatGPT workspace that supports Skills, and upload the prescreened volcano lists and the corresponding GNPS results from the same LC–MS processing run and ionization mode.
+Download the complete skill from the [v1.1.0 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.1.0), install and enable it in a ChatGPT workspace that supports Skills, and upload the prescreened volcano lists and the corresponding GNPS results from the same LC–MS processing run and ionization mode.
 
 ### Copy-and-paste prompts
 
@@ -326,7 +326,7 @@ The first row illustrates metadata removal without changing the reported identit
 
 This sheet is broader than `GNPS_Matched_N`: the latter contains only GNPS matches among the all-line common features; `GNPS_All_FoldChanges` includes the entire supplied GNPS result table, even records without a listed comparison value or passing QC. Neither sheet represents all measured features unless the upstream input provides that universe.
 
-These additions are available on the current `main` branch and in the updated installed ChatGPT skill. The previously published **v1.0.1 release package remains unchanged** and does not contain these later additions.
+These additions are included in **v1.1.0**, the current `main` branch and the updated installed ChatGPT skill. The earlier v1.0.1 release package remains unchanged.
 
 ## Outputs
 
@@ -473,7 +473,7 @@ View the corresponding [Up diagram](assets/examples/synthetic-venn-up.svg) and [
 | Venn/UpSet PNG/SVG and membership, region and summary TSVs/sheets | Which features are unique to a line or shared by a specific combination, with or without GNPS annotations? |
 | `analysis_provenance.json` | Which exact inputs, checksums, thresholds, taxonomy and settings produced the results? |
 
-`N` in a worksheet name indicates the corresponding feature count, not a fixed sheet suffix. The PNG and editable SVG figures are generated from the analysis tables; the example figures above are demonstrations, not publication results. Obtain the [v1.0.1 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.0.1) for a fixed version of the analysis code.
+`N` in a worksheet name indicates the corresponding feature count, not a fixed sheet suffix. The PNG and editable SVG figures are generated from the analysis tables; the example figures above are demonstrations, not publication results. Obtain the [v1.1.0 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.1.0) for a fixed version of the analysis code.
 
 ## Validation
 
