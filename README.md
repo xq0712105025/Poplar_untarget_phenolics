@@ -66,11 +66,72 @@ Use files from the **same processing run and ionization mode**. MZmine reprocess
 
 ## Use in ChatGPT
 
-Install the skill, upload the volcano lists and matching GNPS file, and specify the acquisition mode.
+Download the complete skill from the [v1.0.1 stable release](https://github.com/xq0712105025/Poplar_untarget_phenolics/releases/tag/v1.0.1), install and enable it in a ChatGPT workspace that supports Skills, and upload the prescreened volcano lists and the corresponding GNPS results from the same LC–MS processing run and ionization mode.
 
-> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table, separate annotation and enrichment analyses, three-level classification flow diagrams for increased and decreased features, and Venn diagrams for line-specific and shared features.
+### Copy-and-paste prompts
 
-Replace “positive-ion mode” with “negative-ion mode” as appropriate.
+You can invoke the installed skill by typing its name, `poplar-untarget-phenolics`, in your request. Explicitly identify the ionization mode and, where necessary, which uploaded files correspond to each line-versus-WT comparison.
+
+**Quick command**
+
+```text
+Use the poplar-untarget-phenolics skill to analyze my uploaded volcano lists and matched GNPS results in negative-ion mode. Generate all standard Excel workbooks, enrichment analyses, Sankey/alluvial diagrams, and Venn/UpSet diagrams.
+```
+
+For positive-ion LC–MS data, replace `negative-ion mode` with `positive-ion mode`.
+
+**Full analysis and reporting (recommended)**
+
+```text
+Use the poplar-untarget-phenolics skill to analyze the uploaded
+prescreened volcano lists for each independent transgenic line versus
+WT, together with the matching GNPS merged_results_with_gnps file,
+in negative-ion mode.
+
+1. Intersect the complete MZmine feature identifiers across all lines.
+2. Classify common features as consistently Up, Down, or Mixed from
+   the signed log2 fold changes.
+3. Match GNPS Scan IDs, perform polarity-aware spectral QC, and
+   distinguish putative direct library matches from tentative matches.
+4. If NPClassifier information is incomplete, apply the same fallback
+   classification rules to foreground and background, retaining
+   classification source, basis, confidence and Unclassified entries.
+5. Perform separate pathway and chemical-class enrichment for Up
+   and Down features using the documented backgrounds and BH-FDR.
+6. Generate separate and combined Up/Down Sankey/alluvial diagrams
+   and All, Up and Down Venn/UpSet feature-overlap diagrams.
+7. Export both Excel workbooks, PNG and editable SVG figures,
+   feature-overlap TSV tables, and analysis_provenance.json.
+8. Summarize feature counts, annotation QC, classification coverage,
+   enrichment results, and interpretation limitations.
+
+Preserve the input significance filtering; do not impose additional
+p-value or fold-change cutoffs.
+```
+
+**Intersection and feature-overlap analysis only (without GNPS)**
+
+```text
+Use the poplar-untarget-phenolics skill to analyze the uploaded
+line-versus-WT volcano lists in positive-ion mode. Generate the
+exact full-feature intersection workbook and All, Up and Down
+Venn/UpSet diagrams with membership and region-count tables.
+Skip GNPS annotation, chemical classification, enrichment and Sankey
+diagrams because no GNPS file is supplied.
+```
+
+**Regenerate Sankey/alluvial diagrams from an existing workbook**
+
+```text
+Use the poplar-untarget-phenolics skill to generate separate and
+combined Up and Down Pathway → Superclass → Class Sankey/alluvial
+diagrams from my uploaded compatible directional analysis workbook.
+Export 300-dpi PNG and editable SVG figures with feature and
+classification-path count tables. Preserve the original taxonomy
+and show unresolved classifications explicitly.
+```
+
+The last command requires a compatible analysis workbook containing the selected taxonomy and QC-passing direct-match records. See the [worked output example](#worked-output-example-and-interpretation) for how to interpret the generated results.
 
 ## Run locally
 
