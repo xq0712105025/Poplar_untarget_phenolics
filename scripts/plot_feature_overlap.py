@@ -5,14 +5,16 @@ import numpy as np
 import pandas as pd
 
 SCOPES = ("All", "Up", "Down")
-COLORS = ("#377eb8", "#e69f00", "#009e73", "#cc79a7")
+COLORS = ("#a1a8ef", "#ffc28a", "#a9adb0", "#b3e79b")
 GEOMETRY = {
     2: [(-.36, 0, .68, .68, 0), (.36, 0, .68, .68, 0)],
     3: [(-.32, .20, .68, .68, 0), (.32, .20, .68, .68, 0), (0, -.35, .68, .68, 0)],
-    4: [(-.1183, .3145, .9419, .3210, 49.918),
-        (.1183, .3145, .9419, .3210, -49.918),
-        (-.0703, -.0680, .8885, .3149, -37.646),
-        (.0703, -.0680, .8885, .3149, 37.646)],
+    # Four interleaved broad ellipses: top pair crosses, lower pair is offset.
+    # Each of the 15 exclusive regions has a nonzero interior.
+    4: [(-.03, .26, 1.13, .65, -43),
+        (.03, .26, 1.13, .65, 43),
+        (-.40, -.26, 1.13, .65, -43),
+        (.40, -.26, 1.13, .65, 43)],
 }
 
 def overlap_tables(frames, labels):
@@ -51,26 +53,33 @@ def venn_plot(counts, labels, scope):
     from matplotlib.patches import Ellipse, Patch
     from scipy.ndimage import distance_transform_edt
     geom = GEOMETRY[len(labels)]
-    fig, ax = plt.subplots(figsize=(9, 7.5))
-    x, y = np.meshgrid(np.linspace(-1.4, 1.4, 700), np.linspace(-1.4, 1.4, 700))
+    fig, ax = plt.subplots(figsize=(8.4, 7.4))
+    x, y = np.meshgrid(np.linspace(-1.65, 1.65, 900), np.linspace(-1.65, 1.65, 900))
     mask = np.zeros(x.shape, dtype=np.uint8)
     for i, (cx, cy, w, h, degree) in enumerate(geom):
         rad = np.deg2rad(degree)
         u, v = x-cx, y-cy
         inside = ((u*np.cos(rad)+v*np.sin(rad))/w)**2 + ((-u*np.sin(rad)+v*np.cos(rad))/h)**2 <= 1
         mask |= inside.astype(np.uint8) << i
-        ax.add_patch(Ellipse((cx, cy), 2*w, 2*h, angle=degree, facecolor=COLORS[i], alpha=.24, edgecolor="none"))
-        ax.add_patch(Ellipse((cx, cy), 2*w, 2*h, angle=degree, facecolor="none", edgecolor=COLORS[i], lw=2))
+        ax.add_patch(Ellipse((cx, cy), 2*w, 2*h, angle=degree, facecolor=COLORS[i], alpha=.44, edgecolor="none"))
+    # Draw every outline above the transparent fills so region boundaries stay visible.
+    for cx, cy, w, h, degree in geom:
+        ax.add_patch(Ellipse((cx, cy), 2*w, 2*h, angle=degree, facecolor="none", edgecolor="#202020", lw=1.05))
     for m, count in counts.items():
         d = distance_transform_edt(mask == m)
         assert d.max() > 0, f"Venn geometry missing region {m}"
         loc = np.unravel_index(d.argmax(), d.shape)
-        ax.text(x[loc], y[loc], f"{count:,}", ha="center", va="center", fontsize=13 if len(labels)<4 else 11,
-                color="#172638", fontweight="semibold" if count else "normal",
-                bbox=dict(boxstyle="round,pad=.08", fc="white", ec="none", alpha=.85))
-    ax.set(xlim=(-1.17, 1.17), ylim=(-1.12, 1.23), aspect="equal")
+        ax.text(x[loc], y[loc], f"{count:,}", ha="center", va="center", fontsize=14 if len(labels)<4 else 12,
+                color="#181818", fontweight="medium")
+    # Bound the actual ellipses, preventing cropped outlines and preserving aspect ratio.
+    extents = [(cx, cy, np.hypot(w*np.cos(np.deg2rad(degree)), h*np.sin(np.deg2rad(degree))),
+                np.hypot(w*np.sin(np.deg2rad(degree)), h*np.cos(np.deg2rad(degree))))
+               for cx, cy, w, h, degree in geom]
+    ax.set(xlim=(min(cx-dx for cx,cy,dx,dy in extents)-.08, max(cx+dx for cx,cy,dx,dy in extents)+.08),
+           ylim=(min(cy-dy for cx,cy,dx,dy in extents)-.08, max(cy+dy for cx,cy,dx,dy in extents)+.08),
+           aspect="equal")
     ax.axis("off")
-    handles = [Patch(facecolor=COLORS[i], alpha=.7, label=f"{lab}  ({sum(c for m,c in counts.items() if m & (1<<i)):,})") for i, lab in enumerate(labels)]
+    handles = [Patch(facecolor=COLORS[i], alpha=.65, edgecolor="#202020", linewidth=.8, label=f"{lab}  ({sum(c for m,c in counts.items() if m & (1<<i)):,})") for i, lab in enumerate(labels)]
     fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, .065), ncol=min(2,len(labels)), frameon=False, fontsize=11)
     fig.suptitle(f"{scope} differential features", fontsize=22, fontweight="bold", y=.96)
     fig.text(.5,.895,f"Union: {sum(counts.values()):,}  |  All-line intersection: {counts[(1<<len(labels))-1]:,}",ha="center",fontsize=12)

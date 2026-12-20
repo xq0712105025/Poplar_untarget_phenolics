@@ -208,7 +208,7 @@ Use a fresh output directory or explicitly specify `--overwrite`. The module pro
 
 ### Principle and interpretation
 
-A **Venn diagram** represents how sets overlap. Each shape represents one transgenic line's prescreened differential-feature list, and each region shows the exact number of features present in that combination of lines **and absent from all other lists** in the same analysis scope. The central region represents the all-line intersection. These diagrams are schematic: area is not proportional to feature count.
+A **Venn diagram** represents how sets overlap. Each shape represents one transgenic line's prescreened differential-feature list, and each region shows the exact number of features present in that combination of lines **and absent from all other lists** in the same analysis scope. The central region represents the all-line intersection. These diagrams are schematic: area is not proportional to feature count. Four-line plots use interleaved broad ellipses with translucent pastel fills and thin dark outlines to keep all 15 exclusive regions visually distinct.
 
 ![Synthetic four-line Venn diagram with 15 exclusive regions](assets/feature-overlap-example.svg)
 
