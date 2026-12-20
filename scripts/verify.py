@@ -83,7 +83,31 @@ def verify_flow():
         assert len(files)==6 and all(Path(f).stat().st_size>0 for f in files)
     print("Flow tests passed: branch counts, ambiguous/missing hierarchy, local grouping, empty direction, PNG/SVG.")
 
+def verify_overlap():
+    from plot_feature_overlap import overlap_tables, export_overlap
+    for n in (2,3,4,5):
+        labels=[f"L{i}" for i in range(n)]
+        frames=[pd.DataFrame({"log2(FC)":[1,(-1 if i else 1),0,-2]}, index=["all","discordant","zero",f"unique{i}"]) for i in range(n)]
+        m,r,t,c=overlap_tables(frames,labels)
+        assert len(m)==n+3
+        assert c["All"][(1<<n)-1]==3
+        assert c["Up"][(1<<n)-1]==1
+        assert c["Down"][(1<<n)-1]==0
+        assert all(c["All"][1<<i]==1 for i in range(n))
+        assert all(c["Down"][1<<i]==(2 if n==2 and i==1 else 1) for i in range(n))
+        with tempfile.TemporaryDirectory() as tmp:
+            _,files=export_overlap(frames,labels,tmp)
+            assert len(files)==9 and all(Path(f).stat().st_size>0 for f in files)
+            try:
+                export_overlap(frames,labels,tmp)
+            except ValueError: pass
+            else: raise AssertionError("Existing overlaps must not be overwritten")
+    empty=pd.DataFrame({"log2(FC)":pd.Series(dtype=float)})
+    assert not sum(overlap_tables([empty,empty],["A","B"])[3]["All"].values())
+    print("Feature overlap tests passed (2–5 lines, zero/discordant/unique/shared, empty, all outputs, overwrite guard).")
+
 if __name__=='__main__':
+    verify_overlap()
     verify_flow()
     verify_fallback()
     verify()

@@ -14,7 +14,8 @@ Designed for poplar phenolic profiling in **positive- or negative-ion mode**, ty
 6. Select supplied NPClassifier labels when complete; otherwise use a versioned offline name-based chemical taxonomy across the entire run.
 7. Perform separate chemical-class and broad pathway-family enrichment analyses for Up and Down features.
 8. Generate separate and combined three-level classification flow diagrams (Sankey/alluvial plots).
-9. Export the analysis workbook, figures and input checksums.
+9. Compare all prescreened volcano lists using line-wise Venn diagrams (or UpSet for five or more lines), independently of the GNPS intersection.
+10. Export the analysis workbook, figures and input checksums.
 
 **This workflow extracts existing GNPS annotations. It does not run spectral-library searches, SIRIUS, or de novo structure identification.**
 
@@ -48,7 +49,7 @@ Use files from the **same processing run and ionization mode**. MZmine reprocess
 
 Install the skill, upload the volcano lists and matching GNPS file, and specify the acquisition mode.
 
-> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table, separate annotation and enrichment analyses, and three-level classification flow diagrams for increased and decreased features.
+> Use Poplar_untarget_phenolics to analyze the uploaded volcano lists and GNPS results in positive-ion mode. Generate the intersection table, separate annotation and enrichment analyses, three-level classification flow diagrams for increased and decreased features, and Venn diagrams for line-specific and shared features.
 
 Replace “positive-ion mode” with “negative-ion mode” as appropriate.
 
@@ -96,6 +97,7 @@ For four comparisons, add a fourth path and label. For intersection-only analysi
 | `max_ppm` | 10 | Maximum absolute reported mass error |
 | `precursor_review_da` | 0.02 | Coarse feature/GNPS precursor consistency check |
 | `classification_flow` | `true` | Generate Up, Down and combined classification diagrams; set `false` to skip plotting |
+| `venn_diagram` | `true` | Generate All, Up and Down feature-overlap diagrams and tables; set `false` to skip |
 
 The 0.02 Da check detects possible run mismatches; it is **not** the identification mass-accuracy criterion.
 
@@ -183,11 +185,46 @@ python scripts/plot_classification_flow.py --workbook /path/to/analysis.xlsx --o
 
 Use a fresh output directory or explicitly specify `--overwrite`. The module produces individual Up and Down figures and a combined Up_Down figure as 300-dpi PNG and editable SVG. The full analysis workbook additionally records `Flow_Features` (one row per plotted feature, with its hierarchy and basis) and `Flow_Counts` (counts for each three-level path). The standalone plotting command exports the equivalent TSV tables. See [classification flow](references/classification-flow.md) for the exact mapping, multi-label handling and validation rules.
 
+## Venn / UpSet feature-overlap diagrams
+
+### Principle and interpretation
+
+A **Venn diagram** represents how sets overlap. Each shape represents one transgenic line's prescreened differential-feature list, and each region shows the exact number of features present in that combination of lines **and absent from all other lists** in the same analysis scope. The central region represents the all-line intersection. These diagrams are schematic: area is not proportional to feature count.
+
+![Synthetic four-line Venn diagram with 15 exclusive regions](assets/feature-overlap-example.svg)
+
+*Figure. Four hypothetical lines, with synthetic counts for all 15 exclusive regions. The legend shows each line's total; the center shows the 20 features shared by all four lines. This is illustrative, not experimental data.*
+
+For two to four comparisons, the module generates Venn diagrams. At five or more comparisons it switches to an **UpSet diagram**: bars encode exclusive intersection counts and the connected dots below each bar identify the lines in that intersection. The plot displays up to 30 nonempty regions; the tables retain all observed combinations, as well as singleton and all-line combinations.
+
+### Automatic analysis
+
+The module compares the exact complete first-column MZmine feature identifiers from every supplied volcano list, rather than only the all-line intersection. It works even without a GNPS file and preserves the original significance filtering.
+
+| Figure | Membership rule |
+|---|---|
+| All | Feature is present in the line's prescreened volcano list |
+| Up | Feature is present with positive signed `log2(FC)` |
+| Down | Feature is present with negative signed `log2(FC)` |
+
+An Up-exclusive feature can be Down in another line; a zero belongs only to All. These counts represent LC–MS features, not necessarily distinct metabolites. Absence from a prescreened list does not imply biological absence.
+
+### Outputs
+
+- `Feature_overlap_All`, `Feature_overlap_Up`, and `Feature_overlap_Down` as 300-dpi PNG and editable SVG.
+- `Feature_overlap_membership.tsv`: every union feature, each line's signed log2 fold change, and its exclusive region in each scope.
+- `Feature_overlap_regions.tsv`: counts for exclusive combinations, including zero-count Venn regions.
+- `Feature_overlap_summary.tsv`: per-line totals, exclusive features, shared-with-other-lines counts and all-line intersection.
+- When GNPS is supplied, the same tables are also included in the analysis workbook as `Venn_Membership`, `Venn_Region_Counts` and `Venn_Line_Summary`.
+
+The module is enabled by default; set `"venn_diagram": false` in the JSON configuration to disable it. See [feature overlap](references/feature-overlap.md) for exact counting rules and limitations.
+
 ## Outputs
 
 - **Intersection workbook:** `intersection_<N>_<ABC…>_from_<K>_files_<mode>.xlsx`. Each comparison occupies five columns: Feature, FC, log2(FC), raw.pval, and -log10(p).
-- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, classification evidence, classification coverage, flow feature and count tables (when plotting is enabled), and reporting notes.
+- **Directional analysis workbook:** README, Summary, Up/Down/Mixed feature lists, matched and unmatched records, QC-passing and direct-match subsets, enrichment results, raw GNPS matches, background annotations, classification evidence, classification coverage, flow feature and count tables (when plotting is enabled), feature-overlap worksheets (when enabled), and reporting notes.
 - **Classification flow figures:** separate Up, Down and combined Up_Down panels in PNG (300 dpi) and SVG (editable text and vector ribbons); standalone command also exports feature and count TSVs.
+- **Feature overlap figures and tables:** All, Up and Down PNG/SVG plus membership, region and summary TSVs, independent of GNPS.
 - **Provenance:** `analysis_provenance.json`, including configuration, source-file SHA-256 checksums, summary counts, taxonomy, rule version, classification coverage, and flow-figure paths and coverage where enabled.
 
 Layouts follow the intersection reference and the HY5 directional-analysis reference used to develop this workflow. Bundled Excel assets contain headers/layouts rather than experimental datasets.
@@ -200,7 +237,7 @@ Run the bundled checks:
 python scripts/verify.py
 ```
 
-The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, empty intersections, the fallback families, preservation of supplied NPClassifier labels, consistent classified denominators, three-level node and link counts, ambiguous or missing hierarchies, empty-direction panels, and PNG/SVG generation.
+The analysis script reloads the exported intersection and checks every key and numerical value against the input tables. Additional checks cover directional totals, exact GNPS matching, duplicate IDs, polarity conflicts, empty foregrounds, empty intersections, the fallback families, preservation of supplied NPClassifier labels, consistent classified denominators, three-level node and link counts, ambiguous or missing hierarchies, empty-direction panels, PNG/SVG generation, exact exclusive region counts, signed membership, two-to-five-line overlaps, empty sets and overwrite protection.
 
 ## Repository contents
 
@@ -210,11 +247,13 @@ The analysis script reloads the exported intersection and checks every key and n
 | [scripts/analyze.py](scripts/analyze.py) | Analysis workflow |
 | [scripts/classify.py](scripts/classify.py) | Versioned offline chemical classification |
 | [scripts/plot_classification_flow.py](scripts/plot_classification_flow.py) | Three-level directional Sankey/alluvial diagrams |
+| [scripts/plot_feature_overlap.py](scripts/plot_feature_overlap.py) | Exact line-wise Venn/UpSet overlap and membership exports |
 | [scripts/verify.py](scripts/verify.py) | Isolated verification cases |
 | [references/analysis-rules.md](references/analysis-rules.md) | Detailed methods and interpretation rules |
 | [references/fallback-classification.md](references/fallback-classification.md) | Taxonomy selection, classification evidence, and coverage rules |
 | [references/classification-flow.md](references/classification-flow.md) | Flow diagram principles, hierarchy handling, and figure checks |
-| [assets/](assets/) | Header-only Excel layouts, skill icon and synthetic Sankey diagram |
+| [references/feature-overlap.md](references/feature-overlap.md) | Feature overlap, signed membership and interpretation |
+| [assets/](assets/) | Header-only Excel layouts, skill icon and synthetic Sankey and Venn diagrams |
 | [agents/openai.yaml](agents/openai.yaml) | Skill interface metadata |
 
 ## Reporting guidance

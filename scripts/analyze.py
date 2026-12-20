@@ -118,6 +118,14 @@ def run(cfg):
             assert check.cell(i,k*5+1).value==key
             for j,v in enumerate(a.loc[key],2):assert np.isclose(check.cell(i,k*5+j).value,v,rtol=1e-12,atol=1e-15)
     report={'intersection_file':str(ip),'intersection_count':n,'directions':b.Direction.value_counts().to_dict(),'source_counts':source_stats}
+    overlap_sheets={}
+    if cfg.get('venn_diagram',True):
+        from plot_feature_overlap import export_overlap
+        tables,files=export_overlap(frames,labels,out,overwrite=cfg.get('overwrite',False))
+        overlap_sheets=dict(zip(('Venn_Membership','Venn_Region_Counts','Venn_Line_Summary'),tables))
+        report['feature_overlap_files']=files
+        report['feature_overlap_summary']=tables[2].to_dict('records')
+        assert int(tables[1].loc[(tables[1].Scope=='All') & (tables[1].Number_of_lines==len(labels)), 'Feature_count'].sum())==n
     if not cfg.get('gnps_file'):
         print(json.dumps(report));return report
     if mode not in ['positive','negative']:raise ValueError('Set mode explicitly to positive or negative before GNPS QC.')
@@ -165,7 +173,9 @@ def run(cfg):
     notes.append(('Classification evidence','See Analysis_Class, Analysis_Pathway, Classification_Source, Classification_Basis and Classification_Confidence. Local rules are conditional on putative library names; no identity confirmation or structure prediction. Non-direct annotations are not classified.'))
     notes.append(('Classification flow','Optional three-level count-based Sankey: QC-passing direct Up/Down features; one path per Scan ID, missing/ambiguous hierarchies retained explicitly; no Cartesian pairing or abundance weighting. Local hierarchies are not NPClassifier.'))
     notes.append(('Parameters',json.dumps(cfg,ensure_ascii=False)))
+    notes.append(('Feature overlap','All uses every prescreened feature in each volcano table; Up/Down use signed log2FC per line. Regions are exclusive; counts reflect full feature identifiers, not structures or metabolite abundance. Venn areas are schematic; 5+ lines use UpSet. Line_ID maps membership columns/region codes to comparison labels.'))
     sheets={'README':pd.DataFrame(notes,columns=['Item','Description'])}
+    sheets.update(overlap_sheets)
     summary=[('All common features',n),('GNPS file unique scans',len(g)),('GNPS matched',len(matched)),('Unmatched',n-len(matched))]
     for dr in ['Up','Down','Mixed']:
         sub=d[d.Direction.eq(dr)];sheets[f'{dr}_All_{len(sub)}']=sub
